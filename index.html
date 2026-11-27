@@ -132,56 +132,75 @@
         const canvas = document.getElementById('scene-3d');
         const scene = new THREE.Scene();
         
-        // Камера (угол обзора, пропорции, ближняя и дальняя границы)
-        const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
-        camera.position.set(0, 0, 3); // Отодвигаем камеру назад
+        // Устанавливаем серый фон для сцены, чтобы модель точно была видна
+        scene.background = new THREE.Color(0xd9d9d9); 
 
-        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        // Камера
+        const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+        
+        // Ставим камеру чуть дальше
+        camera.position.set(0, 0, 5); 
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
         renderer.setSize(canvas.clientWidth, canvas.clientHeight);
         renderer.setPixelRatio(window.devicePixelRatio);
 
-        // Освещение (чтобы модель не была черной)
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        // --- ОСВЕЩЕНИЕ ---
+        // Добавляем больше света, чтобы модель не была черной
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.5); // Яркий общий свет
         scene.add(ambientLight);
         
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 2);
         dirLight.position.set(5, 10, 7);
         scene.add(dirLight);
+        
+        const fillLight = new THREE.DirectionalLight(0xffffff, 1);
+        fillLight.position.set(-5, 0, 5);
+        scene.add(fillLight);
 
-        // Загрузка модели
+        // --- ЗАГРУЗКА МОДЕЛИ ---
         const loader = new THREE.GLTFLoader();
-        let model;
         
         loader.load('sneaker.glb', (gltf) => {
-            model = gltf.scene;
+            const model = gltf.scene;
             
-            // Центрируем модель (чтобы она была по центру экрана)
+            // 1. ЦЕНТРИРУЕМ МОДЕЛЬ (даже если она сохранена со смещением)
             const box = new THREE.Box3().setFromObject(model);
             const center = box.getCenter(new THREE.Vector3());
-            model.position.x += (model.position.x - center.x);
-            model.position.y += (model.position.y - center.y);
-            model.position.z += (model.position.z - center.z);
+            model.position.sub(center); // Сдвигаем модель в центр координат (0,0,0)
 
-            // Масштабируем модель (если она слишком большая или маленькая)
-            // В Three.js масштаб может отличаться от A-Frame
-            model.scale.set(1, 1, 1); 
+            // 2. АВТОМАТИЧЕСКИЙ МАСШТАБ (самое важное!)
+            // Вычисляем размер модели и подгоняем её под высоту экрана
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
             
+            // Если модель огромная (например, 1000 единиц), мы её уменьшим.
+            // Коэффициент 2.5 подобран эмпирически, чтобы модель красиво вписывалась.
+            const scaleFactor = 2.5 / maxDim; 
+            model.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+            // Если модель нужно повернуть (например, она лежит на боку)
+            // model.rotation.x = Math.PI / 2; // Раскомментируйте, если нужно повернуть
+
             scene.add(model);
 
-            // Добавляем управление вращением
-            // Мы ограничиваем вращение, чтобы крутилось красиво
+            // --- УПРАВЛЕНИЕ ВРАЩЕНИЕМ ---
             const controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true; // Плавное затухание
+            controls.enableDamping = true;
             controls.dampingFactor = 0.05;
-            controls.enableZoom = false; // Отключаем зум для чистоты
-            controls.enablePan = false; // Отключаем панорамирование
+            controls.enableZoom = false; 
+            controls.enablePan = false; 
             
-            // Вращение только вокруг оси Y (лево/право) - как вы и просили "по оси Z", 
-            // но в Three.js вертикальная ось это Y. Мы ограничиваем наклон.
+            // Ограничиваем вращение, чтобы крутить только влево-вправо
             controls.minPolarAngle = Math.PI / 2; 
             controls.maxPolarAngle = Math.PI / 2;
+            
+            // Автоматически подстраиваем камеру под модель
+            camera.position.z = 3.5; 
+            controls.target.set(0, 0, 0); // Смотрим в центр модели
+            controls.update();
 
-            // Функция анимации
+            // --- АНИМАЦИЯ ---
             function animate() {
                 requestAnimationFrame(animate);
                 controls.update();
@@ -191,6 +210,11 @@
             
         }, undefined, (error) => {
             console.error('Ошибка загрузки модели:', error);
+            // Если модель не загрузилась, выведем красный куб для теста
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material = new THREE.MeshBasicMaterial({color: 0xff0000});
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
         });
 
         // Обработка изменения размера окна
@@ -202,23 +226,18 @@
 
         // Логика переключения экранов
         const arView = document.getElementById('ar-view');
-        const mainContent = document.body; // Контент витрины
 
         function startAR() {
-            // Скрываем витрину, показываем AR
             document.querySelector('.info-panel').style.display = 'none';
             document.querySelector('.canvas-container').style.display = 'none';
             arView.style.display = 'block';
             
-            // Небольшая задержка, чтобы A-Frame успел инициализироваться
             setTimeout(() => {
-                // Принудительно вызываем изменение размера, чтобы AR-сцена заняла весь экран
                 window.dispatchEvent(new Event('resize'));
             }, 100);
         }
 
         function stopAR() {
-            // Возвращаем витрину
             document.querySelector('.info-panel').style.display = 'flex';
             document.querySelector('.canvas-container').style.display = 'block';
             arView.style.display = 'none';
