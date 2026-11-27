@@ -114,18 +114,17 @@
 
     <!-- Скрипты для 3D превью -->
     <script>
-        // Ждем полной загрузки страницы, чтобы контейнеры получили правильный размер
+        // Ждем полной загрузки страницы
         window.addEventListener('load', () => {
             
             const container = document.getElementById('canvas-container');
             const canvas = document.getElementById('scene-3d');
             
-            // Принудительно задаем размеры холста
             const width = container.clientWidth;
             const height = container.clientHeight;
 
             const scene = new THREE.Scene();
-            // Прозрачный фон, чтобы был виден градиент из CSS
+            // Делаем фон прозрачным, чтобы был виден градиент из CSS
             scene.background = null; 
 
             const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
@@ -149,61 +148,88 @@
 
             // --- ЗАГРУЗКА МОДЕЛИ ---
             const loader = new THREE.GLTFLoader();
+            let model; // Выносим переменную наружу, чтобы использовать в событиях мыши
             
             loader.load('sneaker.glb', (gltf) => {
-                const model = gltf.scene;
+                model = gltf.scene;
                 
-                // 1. ЦЕНТРИРУЕМ
+                // 1. Центрируем модель
                 const box = new THREE.Box3().setFromObject(model);
                 const center = box.getCenter(new THREE.Vector3());
                 model.position.sub(center); 
 
-                // 2. МАСШТАБИРУЕМ (подгоняем под размер камеры)
+                // 2. Масштабируем
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
-                
-                // Коэффициент 2.0 делает модель крупной и заметной
                 const scaleFactor = 2.0 / maxDim; 
                 model.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
+                // 3. Поворачиваем модель "лицом" к камере (если она изначально стоит задом)
+                // Если кроссовок смотрит на вас пяткой, раскомментируйте строку ниже:
+                // model.rotation.y = Math.PI; 
+
                 scene.add(model);
 
-                // --- УПРАВЛЕНИЕ ---
-                const controls = new THREE.OrbitControls(camera, renderer.domElement);
-                controls.enableDamping = true;
-                controls.dampingFactor = 0.05;
-                controls.enableZoom = false; 
-                controls.enablePan = false; 
-                
-                // Вращение только по горизонтали
-                controls.minPolarAngle = Math.PI / 2; 
-                controls.maxPolarAngle = Math.PI / 2;
-                
-                camera.position.z = 3.5; 
-                controls.target.set(0, 0, 0); 
-                controls.update();
-
+                // --- АНИМАЦИЯ ---
                 function animate() {
                     requestAnimationFrame(animate);
-                    controls.update();
                     renderer.render(scene, camera);
                 }
                 animate();
                 
             }, undefined, (error) => {
-                console.error('Ошибка загрузки модели:', error);
-                // Красный куб для проверки, если модель не загрузилась
+                console.error('Ошибка загрузки:', error);
+                // Тестовый куб
                 const geometry = new THREE.BoxGeometry(1, 1, 1);
                 const material = new THREE.MeshBasicMaterial({color: 0xff0000});
                 const cube = new THREE.Mesh(geometry, material);
                 scene.add(cube);
-                
                 function animate() {
                     requestAnimationFrame(animate);
                     renderer.render(scene, camera);
                 }
                 animate();
             });
+
+            // --- ЛОГИКА ВРАЩЕНИЯ МОДЕЛИ (Мышка / Палец) ---
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+
+            // Нажали мышку / коснулись экрана
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+            
+            canvas.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            });
+
+            // Отпустили мышку / убрали палец
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('touchend', () => { isDragging = false; });
+
+            // Двигаем мышку / водим пальцем
+            canvas.addEventListener('mousemove', (e) => {
+                if (isDragging && model) {
+                    const deltaMove = { x: e.offsetX - previousMousePosition.x };
+                    // Вращаем модель вокруг оси Y (влево/вправо)
+                    model.rotation.y += deltaMove.x * 0.01; 
+                    previousMousePosition = { x: e.offsetX, y: e.offsetY };
+                }
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (isDragging && model) {
+                    const deltaMove = { x: e.touches[0].clientX - previousMousePosition.x };
+                    model.rotation.y += deltaMove.x * 0.01;
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            });
+
+            // Курсор в виде ручки при наведении
+            canvas.style.cursor = 'grab';
 
             // Обновление размера при изменении окна
             window.addEventListener('resize', () => {
