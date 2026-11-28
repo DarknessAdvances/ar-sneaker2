@@ -9,7 +9,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- GLTFLoader для загрузки модели -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <!-- OrbitControls (оставлен на случай, если захотите вернуть старое управление) -->
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -68,6 +67,27 @@
             .info-panel h1 { font-size: 2rem; }
             .canvas-container { flex: 1; min-height: 50vh; }
         }
+
+        /* --- ФИКС ДЛЯ AR (ВИДЕО С КАМЕРЫ) --- */
+        #ar-view {
+            background: transparent !important;
+        }
+        #ar-view a-scene, 
+        #ar-view a-scene canvas {
+            background: transparent !important;
+            background-color: transparent !important;
+        }
+        /* Принудительно показываем видео с камеры на заднем плане */
+        #ar-view video {
+            display: block !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            z-index: -1 !important;
+        }
     </style>
 </head>
 <body>
@@ -98,11 +118,11 @@
         <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
         <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
         
-        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" background="transparent">
             <a-marker preset="hiro">
-                <!-- Масштаб изменён на 4 4 4, чтобы кроссовок был в 4 раза больше маркера -->
+                <!-- Масштаб 4 4 4, позиция скорректирована для большого объекта -->
                 <a-entity
-                    position="0 -0.1 0"
+                    position="0 -0.3 0"
                     rotation="0 0 0" 
                     scale="4 4 4"
                     gltf-model="sneaker.glb"
@@ -225,42 +245,28 @@
         const arView = document.getElementById('ar-view');
 
         function startAR() {
-            // Скрываем витрину
             document.querySelector('.info-panel').style.display = 'none';
             document.getElementById('canvas-container').style.display = 'none';
-            
-            // Показываем AR
             arView.style.display = 'block';
             
-            // Отключаем скролл страницы, чтобы A-Frame не "дергался"
             document.body.style.overflow = 'hidden';
             
-            // Даем браузеру 100мс на применение стилей, затем пересчитываем размеры A-Frame
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
-                
-                // Находим сцену A-Frame и принудительно её "будим"
                 const scene = document.querySelector('a-scene');
                 if (scene) {
                     scene.resize();
-                    // Проверяем, запущена ли камера, если нет - пытаемся перезапустить
-                    if (!scene.camera) {
-                        window.location.reload(); 
-                    }
                 }
             }, 200);
         }
 
         function stopAR() {
-            // Возвращаем витрину
             document.querySelector('.info-panel').style.display = 'flex';
             document.getElementById('canvas-container').style.display = 'block';
             arView.style.display = 'none';
             
-            // Возвращаем скролл
             document.body.style.overflow = 'auto';
             
-            // Пересчитываем размеры Three.js (чтобы кроссовок не пропал)
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
             }, 100);
