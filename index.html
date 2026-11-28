@@ -9,7 +9,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
-    <!-- A-Frame и AR.js перенесены в head для стабильной инициализации -->
+    <!-- A-Frame и AR.js -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
 
@@ -60,19 +60,19 @@
         .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; transition: opacity 0.3s; }
         #scene-3d { width: 100%; height: 100%; display: block; outline: none; }
 
-        /* Стили для AR (Скрываем через прозрачность, а не display: none) */
+        /* Стили для AR (Скрываем через прозрачность) */
         #ar-view { 
             position: fixed; 
             top: 0; 
             left: 0; 
             width: 100%; 
             height: 100%; 
-            z-index: 999;
+            z-index: 9999;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s;
         }
-        #close-ar { position: absolute; top: 20px; right: 20px; z-index: 1000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
+        #close-ar { position: absolute; top: 20px; right: 20px; z-index: 10000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
 
         /* Адаптивность для телефона */
         @media (max-width: 768px) {
@@ -108,7 +108,8 @@
     <div id="ar-view">
         <button id="close-ar" onclick="stopAR()">✖ Закрыть AR</button>
         
-        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+        <!-- Добавлен renderer="alpha: true" для прозрачности -->
+        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" renderer="alpha: true;" background="transparent">
             <a-marker preset="hiro">
                 <a-entity
                     position="0 -0.3 0"
@@ -138,7 +139,6 @@
             renderer.setSize(width, height);
             renderer.setPixelRatio(window.devicePixelRatio);
 
-            // Освещение
             scene.add(new THREE.AmbientLight(0xffffff, 2.0));
             const dirLight = new THREE.DirectionalLight(0xffffff, 3.0);
             dirLight.position.set(5, 10, 7);
@@ -148,7 +148,6 @@
             fillLight.position.set(-5, 0, 5);
             scene.add(fillLight);
 
-            // Загрузка модели
             const loader = new THREE.GLTFLoader();
             let model; 
             
@@ -174,7 +173,6 @@
                 renderer.render(scene, camera);
             }
 
-            // Вращение мышкой/пальцем
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
 
@@ -216,32 +214,47 @@
             });
         });
 
-        // --- УПРАВЛЕНИЕ ЭКРАНАМИ ---
+        // --- УПРАВЛЕНИЕ ЭКРАНАМИ И ПРИНУДИТЕЛЬНЫЙ ЗАПУСК ВИДЕО ---
         function startAR() {
-            // Прячем лендинг
-            document.getElementById('info-panel').style.opacity = '0';
-            document.getElementById('canvas-container').style.opacity = '0';
+            document.getElementById('info-panel').style.display = 'none';
+            document.getElementById('canvas-container').style.display = 'none';
             
-            // Показываем AR
             const arView = document.getElementById('ar-view');
             arView.style.opacity = '1';
             arView.style.pointerEvents = 'auto';
             
-            // Даем A-Frame 100мс, чтобы проснуться, и дергаем ресайз
+            // Ждем 500мс, чтобы A-Frame точно проснулся, и "вытаскиваем" видео наверх
             setTimeout(() => {
+                const video = document.querySelector('#ar-view video');
+                if (video) {
+                    video.style.display = 'block';
+                    video.style.position = 'absolute';
+                    video.style.top = '0';
+                    video.style.left = '0';
+                    video.style.width = '100%';
+                    video.style.height = '100%';
+                    video.style.objectFit = 'cover';
+                    video.style.zIndex = '1'; // Ставим видео на передний план
+                    video.play().catch(e => console.log("Ошибка автоплея: ", e));
+                }
+                
+                const canvas = document.querySelector('#ar-view canvas');
+                if (canvas) {
+                    canvas.style.zIndex = '2'; // 3D-объекты поверх видео
+                    canvas.style.background = 'transparent'; 
+                }
+                
                 window.dispatchEvent(new Event('resize'));
-            }, 100);
+            }, 500);
         }
 
         function stopAR() {
-            // Прячем AR
             const arView = document.getElementById('ar-view');
             arView.style.opacity = '0';
             arView.style.pointerEvents = 'none';
             
-            // Показываем лендинг
-            document.getElementById('info-panel').style.opacity = '1';
-            document.getElementById('canvas-container').style.opacity = '1';
+            document.getElementById('info-panel').style.display = 'flex';
+            document.getElementById('canvas-container').style.display = 'block';
             
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
