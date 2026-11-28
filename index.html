@@ -226,19 +226,45 @@
         const arView = document.getElementById('ar-view');
 
         function startAR() {
+            // Скрываем витрину
             document.querySelector('.info-panel').style.display = 'none';
             document.getElementById('canvas-container').style.display = 'none';
+            
+            // Показываем AR
             arView.style.display = 'block';
             
+            // Отключаем скролл страницы, чтобы A-Frame не "дергался"
+            document.body.style.overflow = 'hidden';
+            
+            // Даем браузеру 100мс на применение стилей, затем пересчитываем размеры A-Frame
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
-            }, 100);
+                
+                // Находим сцену A-Frame и принудительно её "будим"
+                const scene = document.querySelector('a-scene');
+                if (scene) {
+                    scene.resize();
+                    // Проверяем, запущена ли камера, если нет - пытаемся перезапустить
+                    if (!scene.camera) {
+                        window.location.reload(); 
+                    }
+                }
+            }, 200);
         }
 
         function stopAR() {
+            // Возвращаем витрину
             document.querySelector('.info-panel').style.display = 'flex';
             document.getElementById('canvas-container').style.display = 'block';
             arView.style.display = 'none';
+            
+            // Возвращаем скролл
+            document.body.style.overflow = 'auto';
+            
+            // Пересчитываем размеры Three.js (чтобы кроссовок не пропал)
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+            }, 100);
         }
     </script>
 </body>
