@@ -7,8 +7,11 @@
     
     <!-- Three.js для 3D-превью -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- GLTFLoader для загрузки модели -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+    <!-- A-Frame и AR.js перенесены в head для стабильной инициализации -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -24,6 +27,7 @@
             background: #ffffff;
             box-shadow: 5px 0 15px rgba(0,0,0,0.05);
             z-index: 10;
+            transition: opacity 0.3s;
         }
         .info-panel h1 { font-size: 3rem; margin-bottom: 10px; color: #222; line-height: 1.1; }
         .info-panel h2 { font-size: 1.5rem; color: #666; font-weight: 400; margin-bottom: 40px; }
@@ -53,11 +57,21 @@
         .btn-ar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 87, 34, 0.6); }
         
         /* Правая часть (3D) */
-        .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; }
+        .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; transition: opacity 0.3s; }
         #scene-3d { width: 100%; height: 100%; display: block; outline: none; }
 
-        /* Стили для AR */
-        #ar-view { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; }
+        /* Стили для AR (Скрываем через прозрачность, а не display: none) */
+        #ar-view { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
         #close-ar { position: absolute; top: 20px; right: 20px; z-index: 1000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
 
         /* Адаптивность для телефона */
@@ -67,33 +81,12 @@
             .info-panel h1 { font-size: 2rem; }
             .canvas-container { flex: 1; min-height: 50vh; }
         }
-
-        /* --- ФИКС ДЛЯ AR (ВИДЕО С КАМЕРЫ) --- */
-        #ar-view {
-            background: transparent !important;
-        }
-        #ar-view a-scene, 
-        #ar-view a-scene canvas {
-            background: transparent !important;
-            background-color: transparent !important;
-        }
-        /* Принудительно показываем видео с камеры на заднем плане */
-        #ar-view video {
-            display: block !important;
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
-            z-index: -1 !important;
-        }
     </style>
 </head>
 <body>
 
     <!-- Экран 1: Витрина -->
-    <div class="info-panel">
+    <div class="info-panel" id="info-panel">
         <h1>Nike Revolution 5</h1>
         <h2>Легкость, скорость и стиль.</h2>
         
@@ -111,16 +104,12 @@
         <canvas id="scene-3d"></canvas>
     </div>
 
-    <!-- Экран 2: AR (Скрыт по умолчанию) -->
+    <!-- Экран 2: AR -->
     <div id="ar-view">
         <button id="close-ar" onclick="stopAR()">✖ Закрыть AR</button>
         
-        <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-        <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
-        
-        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" background="transparent">
+        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
             <a-marker preset="hiro">
-                <!-- Масштаб 4 4 4, позиция скорректирована для большого объекта -->
                 <a-entity
                     position="0 -0.3 0"
                     rotation="0 0 0" 
@@ -135,7 +124,6 @@
     <!-- Скрипты для 3D превью -->
     <script>
         window.addEventListener('load', () => {
-            
             const container = document.getElementById('canvas-container');
             const canvas = document.getElementById('scene-3d');
             
@@ -143,7 +131,6 @@
             const height = container.clientHeight;
 
             const scene = new THREE.Scene();
-            
             const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
             camera.position.set(0, 0, 5); 
 
@@ -151,10 +138,8 @@
             renderer.setSize(width, height);
             renderer.setPixelRatio(window.devicePixelRatio);
 
-            // --- ОСВЕЩЕНИЕ ---
-            const ambientLight = new THREE.AmbientLight(0xffffff, 2.0);
-            scene.add(ambientLight);
-            
+            // Освещение
+            scene.add(new THREE.AmbientLight(0xffffff, 2.0));
             const dirLight = new THREE.DirectionalLight(0xffffff, 3.0);
             dirLight.position.set(5, 10, 7);
             scene.add(dirLight);
@@ -163,19 +148,16 @@
             fillLight.position.set(-5, 0, 5);
             scene.add(fillLight);
 
-            // --- ЗАГРУЗКА МОДЕЛИ ---
+            // Загрузка модели
             const loader = new THREE.GLTFLoader();
             let model; 
             
             loader.load('sneaker.glb', (gltf) => {
                 model = gltf.scene;
-                
-                // Центрируем
                 const box = new THREE.Box3().setFromObject(model);
                 const center = box.getCenter(new THREE.Vector3());
                 model.position.sub(center); 
 
-                // Масштабируем для витрины
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
                 const scaleFactor = 2.0 / maxDim; 
@@ -183,22 +165,16 @@
 
                 scene.add(model);
                 animate(); 
-                
             }, undefined, (error) => {
                 console.error('Ошибка загрузки:', error);
-                const errDiv = document.createElement('div');
-                errDiv.style.cssText = 'position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:red; font-size:20px; font-weight:bold; background:white; padding:20px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1);';
-                errDiv.innerHTML = 'Ошибка: Файл sneaker.glb не найден!<br>Проверьте имя файла и консоль (F12).';
-                container.appendChild(errDiv);
             });
 
-            // --- АНИМАЦИЯ ---
             function animate() {
                 requestAnimationFrame(animate);
                 renderer.render(scene, camera);
             }
 
-            // --- ЛОГИКА ВРАЩЕНИЯ ---
+            // Вращение мышкой/пальцем
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
 
@@ -229,7 +205,6 @@
                     previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                 }
             });
-
             canvas.style.cursor = 'grab';
 
             window.addEventListener('resize', () => {
@@ -241,31 +216,32 @@
             });
         });
 
-        // Логика переключения экранов
-        const arView = document.getElementById('ar-view');
-
+        // --- УПРАВЛЕНИЕ ЭКРАНАМИ ---
         function startAR() {
-            document.querySelector('.info-panel').style.display = 'none';
-            document.getElementById('canvas-container').style.display = 'none';
-            arView.style.display = 'block';
+            // Прячем лендинг
+            document.getElementById('info-panel').style.opacity = '0';
+            document.getElementById('canvas-container').style.opacity = '0';
             
-            document.body.style.overflow = 'hidden';
+            // Показываем AR
+            const arView = document.getElementById('ar-view');
+            arView.style.opacity = '1';
+            arView.style.pointerEvents = 'auto';
             
+            // Даем A-Frame 100мс, чтобы проснуться, и дергаем ресайз
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
-                const scene = document.querySelector('a-scene');
-                if (scene) {
-                    scene.resize();
-                }
-            }, 200);
+            }, 100);
         }
 
         function stopAR() {
-            document.querySelector('.info-panel').style.display = 'flex';
-            document.getElementById('canvas-container').style.display = 'block';
-            arView.style.display = 'none';
+            // Прячем AR
+            const arView = document.getElementById('ar-view');
+            arView.style.opacity = '0';
+            arView.style.pointerEvents = 'none';
             
-            document.body.style.overflow = 'auto';
+            // Показываем лендинг
+            document.getElementById('info-panel').style.opacity = '1';
+            document.getElementById('canvas-container').style.opacity = '1';
             
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
