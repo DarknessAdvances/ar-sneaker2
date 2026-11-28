@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AR Sneaker Store</title>
     
-    <!-- Three.js для 3D-превью -->
+    <!-- Three.js для 3D-превью на лендинге -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
-    <!-- A-Frame и AR.js -->
+    <!-- A-Frame и AR.js для режима примерки -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
 
@@ -17,10 +17,19 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { display: flex; height: 100vh; overflow: hidden; background-color: #f4f4f9; }
         
-        /* Левая часть (Текст) */
+        /* ==========================================
+           ЛЕВАЯ ЧАСТЬ (ЛЕНДИНГ)
+           ========================================== */
         .info-panel {
-            flex: 1; padding: 60px 40px; display: flex; flex-direction: column; justify-content: center;
-            background: #ffffff; box-shadow: 5px 0 15px rgba(0,0,0,0.05); z-index: 10;
+            flex: 1;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #ffffff;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
+            z-index: 10;
+            transition: opacity 0.3s;
         }
         .info-panel h1 { font-size: 3rem; margin-bottom: 10px; color: #222; line-height: 1.1; }
         .info-panel h2 { font-size: 1.5rem; color: #666; font-weight: 400; margin-bottom: 40px; }
@@ -30,32 +39,70 @@
         .spec-item span { display: block; font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
         .spec-item strong { font-size: 1.1rem; color: #333; }
         
-        /* Кнопка AR */
         .btn-ar {
-            padding: 18px 40px; background: linear-gradient(135deg, #ff5722, #e64a19); color: white;
-            text-decoration: none; font-size: 1.2rem; font-weight: bold; border-radius: 30px;
-            text-align: center; cursor: pointer; border: none; box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
-            transition: transform 0.2s; width: fit-content;
+            display: inline-block;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #ff5722, #e64a19);
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: fit-content;
         }
-        .btn-ar:hover { transform: translateY(-2px); }
+        .btn-ar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 87, 34, 0.6); }
         
-        /* Правая часть (3D) */
-        .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; }
+        /* ПРАВАЯ ЧАСТЬ (3D ПРЕВЬЮ) */
+        .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; transition: opacity 0.3s; }
         #scene-3d { width: 100%; height: 100%; display: block; outline: none; }
 
-        /* Стили для AR */
+        /* ==========================================
+           ЭКРАН AR (Скрыт по умолчанию)
+           ========================================== */
         #ar-view { 
             display: none; 
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999;
-            background-color: #000; /* Темный фон пока грузится камера */
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            z-index: 9999;
+            background-color: #000; 
         }
-        
-        /* САМЫЙ ВАЖНЫЙ ФИКС: Принудительная прозрачность канваса A-Frame */
-        .a-canvas {
+
+        /* ФИКС БЕЛОГО ФОНА */
+        /* Делаем сцену A-Frame и её холст прозрачными */
+        #ar-view a-scene, 
+        #ar-view .a-canvas {
             background-color: transparent !important;
         }
         
-        #close-ar { position: absolute; top: 20px; right: 20px; z-index: 10000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
+        /* Принудительно ставим видео с камеры на задний план */
+        #ar-view video {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            z-index: -1 !important;
+        }
+
+        #close-ar { 
+            position: absolute; 
+            top: 20px; right: 20px; 
+            z-index: 10000; 
+            background: rgba(0,0,0,0.6); 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 20px; 
+            font-size: 1rem; 
+            cursor: pointer; 
+        }
 
         @media (max-width: 768px) {
             body { flex-direction: column; }
@@ -67,6 +114,7 @@
 </head>
 <body>
 
+    <!-- ЭКРАН 1: ВИТРИНА -->
     <div class="info-panel" id="info-panel">
         <h1>Nike Revolution 5</h1>
         <h2>Легкость, скорость и стиль.</h2>
@@ -85,12 +133,12 @@
         <canvas id="scene-3d"></canvas>
     </div>
 
-    <!-- Экран 2: AR -->
+    <!-- ЭКРАН 2: AR -->
     <div id="ar-view">
         <button id="close-ar" onclick="stopAR()">✖ Закрыть AR</button>
         
-        <!-- renderer="alpha: true" делает сцену прозрачной -->
-        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" renderer="alpha: true;" background="transparent">
+        <!-- Сцена A-Frame -->
+        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" renderer="alpha: true;" background="transparent" vr-mode-ui="enabled: false">
             <a-marker preset="hiro">
                 <a-entity
                     position="0 -0.3 0"
@@ -103,29 +151,36 @@
         </a-scene>
     </div>
 
-    <!-- Скрипты для 3D превью -->
+    <!-- СКРИПТЫ -->
     <script>
+        // ==========================================
+        // 1. ЛОГИКА 3D ВИТРИНЫ (THREE.JS)
+        // ==========================================
         window.addEventListener('load', () => {
             const container = document.getElementById('canvas-container');
             const canvas = document.getElementById('scene-3d');
             
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
             camera.position.set(0, 0, 5); 
 
             const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setSize(width, height);
             renderer.setPixelRatio(window.devicePixelRatio);
 
+            // Свет
             scene.add(new THREE.AmbientLight(0xffffff, 2.0));
             const dirLight = new THREE.DirectionalLight(0xffffff, 3.0);
             dirLight.position.set(5, 10, 7);
             scene.add(dirLight);
-            
             const fillLight = new THREE.DirectionalLight(0xffffff, 2.0);
             fillLight.position.set(-5, 0, 5);
             scene.add(fillLight);
 
+            // Загрузка модели
             const loader = new THREE.GLTFLoader();
             let model; 
             
@@ -143,7 +198,7 @@
                 scene.add(model);
                 animate(); 
             }, undefined, (error) => {
-                console.error('Ошибка загрузки:', error);
+                console.error('Ошибка загрузки модели для витрины:', error);
             });
 
             function animate() {
@@ -151,7 +206,7 @@
                 renderer.render(scene, camera);
             }
 
-            // Вращение
+            // Вращение мышкой/пальцем
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
 
@@ -182,6 +237,7 @@
                     previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                 }
             });
+            canvas.style.cursor = 'grab';
 
             window.addEventListener('resize', () => {
                 const w = container.clientWidth;
@@ -192,25 +248,33 @@
             });
         });
 
-        // --- УПРАВЛЕНИЕ ЭКРАНАМИ ---
+        // ==========================================
+        // 2. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ
+        // ==========================================
         function startAR() {
+            // Скрываем лендинг
             document.getElementById('info-panel').style.display = 'none';
             document.getElementById('canvas-container').style.display = 'none';
             
+            // Показываем AR
             const arView = document.getElementById('ar-view');
             arView.style.display = 'block';
             
-            // Даем A-Frame 300мс, чтобы инициализировать камеру и пересчитать размеры
+            // Даем A-Frame время понять свои размеры и включить камеру
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
             }, 300);
         }
 
         function stopAR() {
-            document.getElementById('info-panel').style.display = 'flex';
-            document.getElementById('canvas-container').style.display = 'block';
+            // Скрываем AR
             document.getElementById('ar-view').style.display = 'none';
             
+            // Показываем лендинг обратно
+            document.getElementById('info-panel').style.display = 'flex';
+            document.getElementById('canvas-container').style.display = 'block';
+            
+            // Обновляем размеры Three.js
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
             }, 100);
