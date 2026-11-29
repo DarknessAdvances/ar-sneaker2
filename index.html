@@ -130,14 +130,15 @@
     <!-- ВИТРИНА -->
     <div class="main-hero">
         <div class="info-panel">
-            <h1 id="model-name">Nike Revolution 5</h1>
-            <h2 id="model-desc">Легкость, скорость и стиль.</h2>
+            <!-- По умолчанию теперь Reebok -->
+            <h1 id="model-name">Reebok Pump Plus Tech</h1>
+            <h2 id="model-desc">Технологии комфорта.</h2>
             
             <div class="specs" id="model-specs">
-                <div class="spec-item"><span>Материал</span><strong>Дышащий текстиль</strong></div>
-                <div class="spec-item"><span>Вес</span><strong>240 грамм</strong></div>
-                <div class="spec-item"><span>Подошва</span><strong>Амортизирующая пена EVA</strong></div>
-                <div class="spec-item"><span>Сезон</span><strong>Весна / Осень</strong></div>
+                <div class="spec-item"><span>Материал</span><strong>Трикотаж</strong></div>
+                <div class="spec-item"><span>Вес</span><strong>260 грамм</strong></div>
+                <div class="spec-item"><span>Подошва</span><strong>Поддержка голени</strong></div>
+                <div class="spec-item"><span>Сезон</span><strong>Осень</strong></div>
             </div>
 
             <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
@@ -164,8 +165,8 @@
         <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
         <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
             <a-marker preset="hiro">
-                <!-- По умолчанию ставим 4 4 4 -->
-                <a-entity id="ar-model" position="0 -0.1 0" rotation="0 0 0" scale="4 4 4" gltf-model="REMASTERED_Nike Revolution 5.glb"></a-entity>
+                <!-- По умолчанию теперь Reebok с масштабом 4 4 4 -->
+                <a-entity id="ar-model" position="0 -0.1 0" rotation="0 0 0" scale="4 4 4" gltf-model="sneaker.glb"></a-entity>
             </a-marker>
             <a-entity camera></a-entity>
         </a-scene>
@@ -174,36 +175,36 @@
     <!-- СКРИПТЫ -->
     <script>
         // ==========================================
-        // МАССИВ С ДАННЫМИ О ТОВАРАХ (ДОБАВЛЕН arScale)
+        // МАССИВ С ДАННЫМИ О ТОВАРАХ (REEBOK ТЕПЕРЬ ПЕРВЫЙ)
         // ==========================================
         const products = [
             {
-                id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
-                mat: 'Дышащий текстиль', weight: '240 грамм', sole: 'Амортизирующая пена EVA', season: 'Весна / Осень',
-                modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
-                yOffset: -2.5,
-                arScale: 4  // Увеличенный масштаб для AR
+                id: 'reebok', name: 'Reebok Pump Plus Tech', desc: 'Технологии комфорта.',
+                mat: 'Трикотаж', weight: '260 грамм', sole: 'Поддержка голени', season: 'Осень',
+                modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
+                yOffset: 0,
+                arScale: 4 
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
                 modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
                 yOffset: -0.6,
-                arScale: 8  // Увеличенный масштаб для AR
+                arScale: 8 
             },
             {
                 id: 'lebron', name: 'Nike_Lebron_XIX', desc: 'Мощь на паркете.',
                 mat: 'Кожа и сетка', weight: '320 грамм', sole: 'Максимальная амортизация', season: 'Зима / Весна',
                 modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры',
                 yOffset: -0.6,
-                arScale: 8  // Увеличенный масштаб для AR
+                arScale: 8 
             },
             {
-                id: 'reebok', name: 'Reebok Pump Plus Tech', desc: 'Технологии комфорта.',
-                mat: 'Трикотаж', weight: '260 грамм', sole: 'Поддержка голени', season: 'Осень',
-                modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
-                yOffset: 0,
-                arScale: 4  // Оставляем 4 4 4
+                id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
+                mat: 'Дышащий текстиль', weight: '240 грамм', sole: 'Амортизирующая пена EVA', season: 'Весна / Осень',
+                modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
+                yOffset: -2.5,
+                arScale: 4 
             }
         ];
 
@@ -234,7 +235,7 @@
             scene.add(fillLight);
 
             loader = new THREE.GLTFLoader();
-            loadModel(products[0]); 
+            loadModel(products[0]); // Загружаем Reebok (теперь он первый)
             animate();
 
             let isDragging = false;
@@ -277,18 +278,14 @@
 
                 currentModel = gltf.scene;
                 
-                // 1. Центрируем модель
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
                 
                 currentModel.position.set(0, 0, 0);
                 currentModel.scale.set(1, 1, 1);
                 currentModel.position.sub(center); 
-
-                // 2. Применяем индивидуальное смещение вниз
                 currentModel.position.y += product.yOffset; 
 
-                // 3. Автомасштабирование для лендинга
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
                 const scaleFactor = 2.5 / maxDim; 
@@ -324,7 +321,6 @@
 
             loadModel(product); 
             
-            // Меняем модель и масштаб в AR
             const arModel = document.getElementById('ar-model');
             arModel.setAttribute('gltf-model', product.modelPath);
             arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
