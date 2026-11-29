@@ -3,23 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AR Sneaker Store</title>
+    <title>MarINEr - AR Sneaker Store</title>
     
     <!-- Three.js для 3D-превью -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- GLTFLoader для загрузки модели -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <!-- OrbitControls (оставлен на случай, если захотите вернуть старое управление) -->
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { display: flex; height: 100vh; overflow: hidden; background-color: #f4f4f9; }
+        
+        /* Основной контейнер теперь скроллируется */
+        body { background-color: #f4f4f9; overflow-y: scroll; padding-top: 80px; /* Отступ под шапку */ }
+
+        /* ==========================================
+           ШАПКА САЙТА (ФИКСИРОВАННАЯ)
+           ========================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-color: #222;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 1000; /* Поверх всего */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        header .logo { font-size: 2rem; font-weight: 900; letter-spacing: 2px; }
+        header .slogan { font-size: 1.1rem; font-style: italic; color: #ff5722; }
+
+        /* ==========================================
+           ОСНОВНОЙ БЛОК (ВИТРИНА)
+           ========================================== */
+        .main-hero {
+            display: flex;
+            height: calc(100vh - 80px); /* Высота экрана минус шапка */
+            width: 100%;
+        }
         
         /* Левая часть (Текст) */
         .info-panel {
             flex: 1;
-            padding: 60px 40px;
+            padding: 40px 60px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -37,7 +66,6 @@
         
         /* Кнопка AR */
         .btn-ar {
-            display: inline-block;
             padding: 18px 40px;
             background: linear-gradient(135deg, #ff5722, #e64a19);
             color: white;
@@ -49,114 +77,182 @@
             cursor: pointer;
             border: none;
             box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s;
             width: fit-content;
         }
-        .btn-ar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 87, 34, 0.6); }
+        .btn-ar:hover { transform: translateY(-2px); }
         
         /* Правая часть (3D) */
         .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; }
         #scene-3d { width: 100%; height: 100%; display: block; outline: none; }
 
-        /* Стили для AR */
-        #ar-view { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; }
-        #close-ar { position: absolute; top: 20px; right: 20px; z-index: 1000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
+        /* ==========================================
+           КАТАЛОГ КРОССОВОК (Сетка блоков)
+           ========================================== */
+        .catalog-section {
+            padding: 60px 40px;
+            background-color: #fff;
+            text-align: center;
+        }
+        .catalog-section h3 { font-size: 2rem; margin-bottom: 40px; color: #222; }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Адаптивная сетка */
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
 
-        /* Адаптивность для телефона */
-        @media (max-width: 768px) {
-            body { flex-direction: column; }
-            .info-panel { padding: 30px 20px; flex: none; }
-            .info-panel h1 { font-size: 2rem; }
-            .canvas-container { flex: 1; min-height: 50vh; }
+        .card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-bottom: 3px solid #ff5722; }
+        .card h4 { font-size: 1.2rem; margin-bottom: 10px; color: #333; }
+        .card p { font-size: 0.9rem; color: #777; }
+
+        /* ==========================================
+           СТИЛИ ДЛЯ AR-РЕЖИМА
+           ========================================== */
+        #ar-view { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; }
+        #close-ar { position: absolute; top: 20px; right: 20px; z-index: 10000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
+
+        /* Адаптивность */
+        @media (max-width: 900px) {
+            .main-hero { flex-direction: column; height: auto; }
+            .info-panel { padding: 30px 20px; }
+            .canvas-container { height: 50vh; }
+            header { padding: 0 20px; flex-direction: column; justify-content: center; gap: 5px; height: 90px; }
+            body { padding-top: 90px; }
+            header .logo { font-size: 1.5rem; }
+            header .slogan { font-size: 0.9rem; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Экран 1: Витрина -->
-    <div class="info-panel">
-        <h1>Nike Revolution 5</h1>
-        <h2>Легкость, скорость и стиль.</h2>
-        
-        <div class="specs">
-            <div class="spec-item"><span>Материал</span><strong>Дышащий текстиль</strong></div>
-            <div class="spec-item"><span>Вес</span><strong>240 грамм</strong></div>
-            <div class="spec-item"><span>Подошва</span><strong>Амортизирующая пена EVA</strong></div>
-            <div class="spec-item"><span>Сезон</span><strong>Весна / Осень</strong></div>
+    <!-- ШАПКА САЙТА -->
+    <header>
+        <div class="logo">MarINEr</div>
+        <div class="slogan">Marathon Is Not Enough.</div>
+    </header>
+
+    <!-- ВИТРИНА -->
+    <div class="main-hero">
+        <div class="info-panel">
+            <h1 id="model-name">Nike Revolution 5</h1>
+            <h2 id="model-desc">Легкость, скорость и стиль.</h2>
+            
+            <div class="specs" id="model-specs">
+                <div class="spec-item"><span>Материал</span><strong>Дышащий текстиль</strong></div>
+                <div class="spec-item"><span>Вес</span><strong>240 грамм</strong></div>
+                <div class="spec-item"><span>Подошва</span><strong>Амортизирующая пена EVA</strong></div>
+                <div class="spec-item"><span>Сезон</span><strong>Весна / Осень</strong></div>
+            </div>
+
+            <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
         </div>
 
-        <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="scene-3d"></canvas>
+        </div>
     </div>
 
-    <div class="canvas-container" id="canvas-container">
-        <canvas id="scene-3d"></canvas>
+    <!-- КАТАЛОГ (БЛОКИ ТОВАРОВ) -->
+    <div class="catalog-section">
+        <h3>Другие модели</h3>
+        <div class="grid-container">
+            <!-- Карточка 1 (Текущая) -->
+            <div class="card" onclick="updateInfo('Nike Revolution 5', 'Легкость, скорость и стиль.', 'Дышащий текстиль', '240 грамм', 'Амортизирующая пена EVA', 'Весна / Осень')">
+                <h4>Nike Revolution 5</h4>
+                <p>Классика для повседневных пробежек</p>
+            </div>
+            <!-- Карточка 2 -->
+            <div class="card" onclick="updateInfo('Snk_Nike_4x_Shapes', 'Геометрия движения.', 'Синтетическая кожа', '280 грамм', 'Пена Zoom Air', 'Всесезон')">
+                <h4>Snk_Nike_4x_Shapes</h4>
+                <p>Уникальный дизайн и поддержка</p>
+            </div>
+            <!-- Карточка 3 -->
+            <div class="card" onclick="updateInfo('Nike_Lebron_XIX', 'Мощь на паркете.', 'Кожа и сетка', '320 грамм', 'Максимальная амортизация', 'Зима / Весна')">
+                <h4>Nike_Lebron_XIX</h4>
+                <p>Баскетбольная модель для игры</p>
+            </div>
+            <!-- Карточка 4 -->
+            <div class="card" onclick="updateInfo('Reebok Pump Plus Tech', 'Технологии комфорта.', 'Трикотаж', '260 грамм', 'Поддержка голени', 'Осень')">
+                <h4>Reebok Pump Plus Tech</h4>
+                <p>Инновационная система фиксации</p>
+            </div>
+        </div>
     </div>
 
-    <!-- Экран 2: AR (Скрыт по умолчанию) -->
+    <!-- AR-РЕЖИМ -->
     <div id="ar-view">
         <button id="close-ar" onclick="stopAR()">✖ Закрыть AR</button>
-        
         <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
         <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
-        
         <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
             <a-marker preset="hiro">
-                <!-- Масштаб изменён на 4 4 4, чтобы кроссовок был в 4 раза больше маркера -->
-                <a-entity
-                    position="0 -0.1 0"
-                    rotation="0 0 0" 
-                    scale="4 4 4"
-                    gltf-model="sneaker.glb"
-                ></a-entity>
+                <a-entity position="0 -0.1 0" rotation="0 0 0" scale="1 1 1" gltf-model="sneaker.glb"></a-entity>
             </a-marker>
             <a-entity camera></a-entity>
         </a-scene>
     </div>
 
-    <!-- Скрипты для 3D превью -->
+    <!-- СКРИПТЫ -->
     <script>
-        window.addEventListener('load', () => {
+        // Логика обновления информации на витрине при клике на карточку
+        function updateInfo(name, desc, mat, weight, sole, season) {
+            document.getElementById('model-name').innerText = name;
+            document.getElementById('model-desc').innerText = desc;
             
+            // Перерисовываем блоки характеристик
+            const specsHTML = `
+                <div class="spec-item"><span>Материал</span><strong>${mat}</strong></div>
+                <div class="spec-item"><span>Вес</span><strong>${weight}</strong></div>
+                <div class="spec-item"><span>Подошва</span><strong>${sole}</strong></div>
+                <div class="spec-item"><span>Сезон</span><strong>${season}</strong></div>
+            `;
+            document.getElementById('model-specs').innerHTML = specsHTML;
+            
+            // Прокручиваем страницу вверх, чтобы увидеть изменения (опционально)
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 3D ПРЕВЬЮ (THREE.JS) ---
+        window.addEventListener('load', () => {
             const container = document.getElementById('canvas-container');
             const canvas = document.getElementById('scene-3d');
             
-            const width = container.clientWidth;
-            const height = container.clientHeight;
-
             const scene = new THREE.Scene();
-            
-            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
             camera.position.set(0, 0, 5); 
 
             const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-            renderer.setSize(width, height);
+            renderer.setSize(container.clientWidth, container.clientHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
 
-            // --- ОСВЕЩЕНИЕ ---
-            const ambientLight = new THREE.AmbientLight(0xffffff, 2.0);
-            scene.add(ambientLight);
-            
-            const dirLight = new THREE.DirectionalLight(0xffffff, 3.0);
+            scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 2);
             dirLight.position.set(5, 10, 7);
             scene.add(dirLight);
-            
-            const fillLight = new THREE.DirectionalLight(0xffffff, 2.0);
+            const fillLight = new THREE.DirectionalLight(0xffffff, 1);
             fillLight.position.set(-5, 0, 5);
             scene.add(fillLight);
 
-            // --- ЗАГРУЗКА МОДЕЛИ ---
             const loader = new THREE.GLTFLoader();
             let model; 
             
             loader.load('sneaker.glb', (gltf) => {
                 model = gltf.scene;
-                
-                // Центрируем
                 const box = new THREE.Box3().setFromObject(model);
                 const center = box.getCenter(new THREE.Vector3());
                 model.position.sub(center); 
 
-                // Масштабируем для витрины
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
                 const scaleFactor = 2.0 / maxDim; 
@@ -164,81 +260,57 @@
 
                 scene.add(model);
                 animate(); 
-                
-            }, undefined, (error) => {
-                console.error('Ошибка загрузки:', error);
-                const errDiv = document.createElement('div');
-                errDiv.style.cssText = 'position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:red; font-size:20px; font-weight:bold; background:white; padding:20px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1);';
-                errDiv.innerHTML = 'Ошибка: Файл sneaker.glb не найден!<br>Проверьте имя файла и консоль (F12).';
-                container.appendChild(errDiv);
-            });
+            }, undefined, (error) => console.error('Ошибка:', error));
 
-            // --- АНИМАЦИЯ ---
             function animate() {
                 requestAnimationFrame(animate);
                 renderer.render(scene, camera);
             }
 
-            // --- ЛОГИКА ВРАЩЕНИЯ ---
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
 
-            canvas.addEventListener('mousedown', (e) => {
-                isDragging = true;
-                previousMousePosition = { x: e.offsetX, y: e.offsetY };
-            });
-            canvas.addEventListener('touchstart', (e) => {
-                isDragging = true;
-                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-            });
-
+            canvas.addEventListener('mousedown', (e) => { isDragging = true; previousMousePosition = { x: e.offsetX, y: e.offsetY }; });
+            canvas.addEventListener('touchstart', (e) => { isDragging = true; previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY }; });
             window.addEventListener('mouseup', () => { isDragging = false; });
             window.addEventListener('touchend', () => { isDragging = false; });
 
             canvas.addEventListener('mousemove', (e) => {
                 if (isDragging && model) {
-                    const deltaMove = { x: e.offsetX - previousMousePosition.x };
-                    model.rotation.y += deltaMove.x * 0.01; 
+                    model.rotation.y += (e.offsetX - previousMousePosition.x) * 0.01; 
                     previousMousePosition = { x: e.offsetX, y: e.offsetY };
                 }
             });
-
             canvas.addEventListener('touchmove', (e) => {
                 if (isDragging && model) {
-                    const deltaMove = { x: e.touches[0].clientX - previousMousePosition.x };
-                    model.rotation.y += deltaMove.x * 0.01;
+                    model.rotation.y += (e.touches[0].clientX - previousMousePosition.x) * 0.01;
                     previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                 }
             });
-
             canvas.style.cursor = 'grab';
 
             window.addEventListener('resize', () => {
-                const w = container.clientWidth;
-                const h = container.clientHeight;
-                camera.aspect = w / h;
+                camera.aspect = container.clientWidth / container.clientHeight;
                 camera.updateProjectionMatrix();
-                renderer.setSize(w, h);
+                renderer.setSize(container.clientWidth, container.clientHeight);
             });
         });
 
-        // Логика переключения экранов
+        // --- AR РЕЖИМ ---
         const arView = document.getElementById('ar-view');
 
         function startAR() {
-            document.querySelector('.info-panel').style.display = 'none';
-            document.getElementById('canvas-container').style.display = 'none';
+            document.querySelector('.main-hero').style.display = 'none';
+            document.querySelector('.catalog-section').style.display = 'none';
             arView.style.display = 'block';
-            
-            setTimeout(() => {
-                window.dispatchEvent(new Event('resize'));
-            }, 100);
+            setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 100);
         }
 
         function stopAR() {
-            document.querySelector('.info-panel').style.display = 'flex';
-            document.getElementById('canvas-container').style.display = 'block';
+            document.querySelector('.main-hero').style.display = 'flex';
+            document.querySelector('.catalog-section').style.display = 'block';
             arView.style.display = 'none';
+            setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 100);
         }
     </script>
 </body>
