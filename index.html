@@ -11,26 +11,16 @@
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        
-        /* Основной контейнер теперь скроллируется */
-        body { background-color: #f4f4f9; overflow-y: scroll; padding-top: 80px; /* Отступ под шапку */ }
+        body { background-color: #f4f4f9; overflow-y: scroll; padding-top: 80px; }
 
         /* ==========================================
            ШАПКА САЙТА (ФИКСИРОВАННАЯ)
            ========================================== */
         header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 80px;
-            background-color: #222;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 40px;
-            z-index: 1000; /* Поверх всего */
+            position: fixed; top: 0; left: 0; width: 100%; height: 80px;
+            background-color: #222; color: white;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 40px; z-index: 1000;
             box-shadow: 0 2px 10px rgba(0,0,0,0.2);
         }
         header .logo { font-size: 2rem; font-weight: 900; letter-spacing: 2px; }
@@ -39,22 +29,11 @@
         /* ==========================================
            ОСНОВНОЙ БЛОК (ВИТРИНА)
            ========================================== */
-        .main-hero {
-            display: flex;
-            height: calc(100vh - 80px); /* Высота экрана минус шапка */
-            width: 100%;
-        }
+        .main-hero { display: flex; height: calc(100vh - 80px); width: 100%; }
         
-        /* Левая часть (Текст) */
         .info-panel {
-            flex: 1;
-            padding: 40px 60px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            background: #ffffff;
-            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
-            z-index: 10;
+            flex: 1; padding: 40px 60px; display: flex; flex-direction: column; justify-content: center;
+            background: #ffffff; box-shadow: 5px 0 15px rgba(0,0,0,0.05); z-index: 10;
         }
         .info-panel h1 { font-size: 3rem; margin-bottom: 10px; color: #222; line-height: 1.1; }
         .info-panel h2 { font-size: 1.5rem; color: #666; font-weight: 400; margin-bottom: 40px; }
@@ -64,55 +43,39 @@
         .spec-item span { display: block; font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
         .spec-item strong { font-size: 1.1rem; color: #333; }
         
-        /* Кнопка AR */
         .btn-ar {
-            padding: 18px 40px;
-            background: linear-gradient(135deg, #ff5722, #e64a19);
-            color: white;
-            text-decoration: none;
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 30px;
-            text-align: center;
-            cursor: pointer;
-            border: none;
-            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
-            transition: transform 0.2s;
-            width: fit-content;
+            padding: 18px 40px; background: linear-gradient(135deg, #ff5722, #e64a19); color: white;
+            text-decoration: none; font-size: 1.2rem; font-weight: bold; border-radius: 30px;
+            text-align: center; cursor: pointer; border: none; box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+            transition: transform 0.2s; width: fit-content;
         }
         .btn-ar:hover { transform: translateY(-2px); }
         
-        /* Правая часть (3D) */
         .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; }
         #scene-3d { width: 100%; height: 100%; display: block; outline: none; }
+        
+        /* Индикатор загрузки 3D-модели */
+        #loader { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.2rem; color: #555; display: none; }
 
         /* ==========================================
-           КАТАЛОГ КРОССОВОК (Сетка блоков)
+           КАТАЛОГ КРОССОВОК
            ========================================== */
-        .catalog-section {
-            padding: 60px 40px;
-            background-color: #fff;
-            text-align: center;
-        }
+        .catalog-section { padding: 60px 40px; background-color: #fff; text-align: center; }
         .catalog-section h3 { font-size: 2rem; margin-bottom: 40px; color: #222; }
         
         .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Адаптивная сетка */
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px; max-width: 1200px; margin: 0 auto;
         }
 
         .card {
-            background: #f9f9f9;
-            border-radius: 10px;
-            padding: 20px;
+            background: #f9f9f9; border-radius: 10px; padding: 20px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            transition: transform 0.2s, box-shadow 0.2s;
-            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border 0.2s;
+            cursor: pointer; border-bottom: 3px solid transparent;
         }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-bottom: 3px solid #ff5722; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .card.active { border-bottom: 3px solid #ff5722; background: #fff4f0; }
         .card h4 { font-size: 1.2rem; margin-bottom: 10px; color: #333; }
         .card p { font-size: 0.9rem; color: #777; }
 
@@ -122,7 +85,6 @@
         #ar-view { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; }
         #close-ar { position: absolute; top: 20px; right: 20px; z-index: 10000; background: rgba(0,0,0,0.6); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 1rem; cursor: pointer; }
 
-        /* Адаптивность */
         @media (max-width: 900px) {
             .main-hero { flex-direction: column; height: auto; }
             .info-panel { padding: 30px 20px; }
@@ -160,33 +122,15 @@
 
         <div class="canvas-container" id="canvas-container">
             <canvas id="scene-3d"></canvas>
+            <div id="loader">Загрузка модели...</div>
         </div>
     </div>
 
-    <!-- КАТАЛОГ (БЛОКИ ТОВАРОВ) -->
+    <!-- КАТАЛОГ -->
     <div class="catalog-section">
         <h3>Другие модели</h3>
-        <div class="grid-container">
-            <!-- Карточка 1 (Текущая) -->
-            <div class="card" onclick="updateInfo('Nike Revolution 5', 'Легкость, скорость и стиль.', 'Дышащий текстиль', '240 грамм', 'Амортизирующая пена EVA', 'Весна / Осень')">
-                <h4>Nike Revolution 5</h4>
-                <p>Классика для повседневных пробежек</p>
-            </div>
-            <!-- Карточка 2 -->
-            <div class="card" onclick="updateInfo('Snk_Nike_4x_Shapes', 'Геометрия движения.', 'Синтетическая кожа', '280 грамм', 'Пена Zoom Air', 'Всесезон')">
-                <h4>Snk_Nike_4x_Shapes</h4>
-                <p>Уникальный дизайн и поддержка</p>
-            </div>
-            <!-- Карточка 3 -->
-            <div class="card" onclick="updateInfo('Nike_Lebron_XIX', 'Мощь на паркете.', 'Кожа и сетка', '320 грамм', 'Максимальная амортизация', 'Зима / Весна')">
-                <h4>Nike_Lebron_XIX</h4>
-                <p>Баскетбольная модель для игры</p>
-            </div>
-            <!-- Карточка 4 -->
-            <div class="card" onclick="updateInfo('Reebok Pump Plus Tech', 'Технологии комфорта.', 'Трикотаж', '260 грамм', 'Поддержка голени', 'Осень')">
-                <h4>Reebok Pump Plus Tech</h4>
-                <p>Инновационная система фиксации</p>
-            </div>
+        <div class="grid-container" id="catalog-grid">
+            <!-- Карточки будут сгенерированы скриптом -->
         </div>
     </div>
 
@@ -197,7 +141,7 @@
         <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
         <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
             <a-marker preset="hiro">
-                <a-entity position="0 -0.1 0" rotation="0 0 0" scale="1 1 1" gltf-model="sneaker.glb"></a-entity>
+                <a-entity id="ar-model" position="0 -0.1 0" rotation="0 0 0" scale="1 1 1" gltf-model="REMASTERED_Nike Revolution 5.glb"></a-entity>
             </a-marker>
             <a-entity camera></a-entity>
         </a-scene>
@@ -205,34 +149,71 @@
 
     <!-- СКРИПТЫ -->
     <script>
-        // Логика обновления информации на витрине при клике на карточку
-        function updateInfo(name, desc, mat, weight, sole, season) {
-            document.getElementById('model-name').innerText = name;
-            document.getElementById('model-desc').innerText = desc;
-            
-            // Перерисовываем блоки характеристик
-            const specsHTML = `
-                <div class="spec-item"><span>Материал</span><strong>${mat}</strong></div>
-                <div class="spec-item"><span>Вес</span><strong>${weight}</strong></div>
-                <div class="spec-item"><span>Подошва</span><strong>${sole}</strong></div>
-                <div class="spec-item"><span>Сезон</span><strong>${season}</strong></div>
-            `;
-            document.getElementById('model-specs').innerHTML = specsHTML;
-            
-            // Прокручиваем страницу вверх, чтобы увидеть изменения (опционально)
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        // ==========================================
+        // МАССИВ С ДАННЫМИ О ТОВАРАХ
+        // ==========================================
+        const products = [
+            {
+                id: 'rev5',
+                name: 'Nike Revolution 5',
+                desc: 'Легкость, скорость и стиль.',
+                mat: 'Дышащий текстиль',
+                weight: '240 грамм',
+                sole: 'Амортизирующая пена EVA',
+                season: 'Весна / Осень',
+                modelPath: 'REMASTERED_Nike Revolution 5.glb',
+                shortDesc: 'Классика для повседневных пробежек'
+            },
+            {
+                id: 'shapes',
+                name: 'Snk_Nike_4x_Shapes',
+                desc: 'Геометрия движения.',
+                mat: 'Синтетическая кожа',
+                weight: '280 грамм',
+                sole: 'Пена Zoom Air',
+                season: 'Всесезон',
+                modelPath: 'snk_nike_4x_shapes.glb',
+                shortDesc: 'Уникальный дизайн и поддержка'
+            },
+            {
+                id: 'lebron',
+                name: 'Nike_Lebron_XIX',
+                desc: 'Мощь на паркете.',
+                mat: 'Кожа и сетка',
+                weight: '320 грамм',
+                sole: 'Максимальная амортизация',
+                season: 'Зима / Весна',
+                modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb',
+                shortDesc: 'Баскетбольная модель для игры'
+            },
+            {
+                id: 'reebok',
+                name: 'Reebok Pump Plus Tech',
+                desc: 'Технологии комфорта.',
+                mat: 'Трикотаж',
+                weight: '260 грамм',
+                sole: 'Поддержка голени',
+                season: 'Осень',
+                modelPath: 'sneaker.glb',
+                shortDesc: 'Инновационная система фиксации'
+            }
+        ];
 
-        // --- 3D ПРЕВЬЮ (THREE.JS) ---
-        window.addEventListener('load', () => {
+        // ==========================================
+        // 3D ПРЕВЬЮ (THREE.JS)
+        // ==========================================
+        let scene, camera, renderer, currentModel, loader;
+        
+        // Инициализация сцены
+        function init3D() {
             const container = document.getElementById('canvas-container');
             const canvas = document.getElementById('scene-3d');
             
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
             camera.position.set(0, 0, 5); 
 
-            const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
             renderer.setSize(container.clientWidth, container.clientHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
 
@@ -244,29 +225,13 @@
             fillLight.position.set(-5, 0, 5);
             scene.add(fillLight);
 
-            const loader = new THREE.GLTFLoader();
-            let model; 
+            loader = new THREE.GLTFLoader();
             
-            loader.load('sneaker.glb', (gltf) => {
-                model = gltf.scene;
-                const box = new THREE.Box3().setFromObject(model);
-                const center = box.getCenter(new THREE.Vector3());
-                model.position.sub(center); 
+            // Загружаем первую модель по умолчанию
+            loadModel(products[0].modelPath);
+            animate();
 
-                const size = box.getSize(new THREE.Vector3());
-                const maxDim = Math.max(size.x, size.y, size.z);
-                const scaleFactor = 2.0 / maxDim; 
-                model.scale.set(scaleFactor, scaleFactor, scaleFactor);
-
-                scene.add(model);
-                animate(); 
-            }, undefined, (error) => console.error('Ошибка:', error));
-
-            function animate() {
-                requestAnimationFrame(animate);
-                renderer.render(scene, camera);
-            }
-
+            // Логика вращения
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
 
@@ -276,14 +241,14 @@
             window.addEventListener('touchend', () => { isDragging = false; });
 
             canvas.addEventListener('mousemove', (e) => {
-                if (isDragging && model) {
-                    model.rotation.y += (e.offsetX - previousMousePosition.x) * 0.01; 
+                if (isDragging && currentModel) {
+                    currentModel.rotation.y += (e.offsetX - previousMousePosition.x) * 0.01; 
                     previousMousePosition = { x: e.offsetX, y: e.offsetY };
                 }
             });
             canvas.addEventListener('touchmove', (e) => {
-                if (isDragging && model) {
-                    model.rotation.y += (e.touches[0].clientX - previousMousePosition.x) * 0.01;
+                if (isDragging && currentModel) {
+                    currentModel.rotation.y += (e.touches[0].clientX - previousMousePosition.x) * 0.01;
                     previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                 }
             });
@@ -294,9 +259,97 @@
                 camera.updateProjectionMatrix();
                 renderer.setSize(container.clientWidth, container.clientHeight);
             });
+        }
+
+        // Функция загрузки конкретной модели
+        function loadModel(path) {
+            const loaderDiv = document.getElementById('loader');
+            loaderDiv.style.display = 'block';
+
+            loader.load(path, (gltf) => {
+                // Удаляем старую модель, если она есть
+                if (currentModel) {
+                    scene.remove(currentModel);
+                }
+
+                currentModel = gltf.scene;
+                
+                // Центрируем и масштабируем
+                const box = new THREE.Box3().setFromObject(currentModel);
+                const center = box.getCenter(new THREE.Vector3());
+                currentModel.position.sub(center); 
+
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const scaleFactor = 2.0 / maxDim; 
+                currentModel.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+                scene.add(currentModel);
+                loaderDiv.style.display = 'none';
+            }, 
+            undefined, 
+            (error) => {
+                console.error('Ошибка загрузки модели:', error);
+                loaderDiv.innerText = 'Ошибка загрузки модели';
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+
+        // ==========================================
+        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+        // ==========================================
+        function selectProduct(index) {
+            const product = products[index];
+            
+            // 1. Обновляем текст
+            document.getElementById('model-name').innerText = product.name;
+            document.getElementById('model-desc').innerText = product.desc;
+            
+            document.getElementById('model-specs').innerHTML = `
+                <div class="spec-item"><span>Материал</span><strong>${product.mat}</strong></div>
+                <div class="spec-item"><span>Вес</span><strong>${product.weight}</strong></div>
+                <div class="spec-item"><span>Подошва</span><strong>${product.sole}</strong></div>
+                <div class="spec-item"><span>Сезон</span><strong>${product.season}</strong></div>
+            `;
+
+            // 2. Меняем 3D-модель
+            loadModel(product.modelPath);
+
+            // 3. Обновляем AR-модель (на случай, если пользователь нажмет "Примерить")
+            document.getElementById('ar-model').setAttribute('gltf-model', product.modelPath);
+
+            // 4. Подсвечиваем активную карточку
+            document.querySelectorAll('.card').forEach((card, i) => {
+                if (i === index) card.classList.add('active');
+                else card.classList.remove('active');
+            });
+
+            // 5. Скроллим наверх
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Генерация карточек в каталоге при загрузке
+        window.addEventListener('load', () => {
+            init3D();
+
+            const grid = document.getElementById('catalog-grid');
+            products.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                if(index === 0) card.classList.add('active'); // Первая активна
+                card.innerHTML = `<h4>${product.name}</h4><p>${product.shortDesc}</p>`;
+                card.onclick = () => selectProduct(index);
+                grid.appendChild(card);
+            });
         });
 
-        // --- AR РЕЖИМ ---
+        // ==========================================
+        // AR РЕЖИМ
+        // ==========================================
         const arView = document.getElementById('ar-view');
 
         function startAR() {
