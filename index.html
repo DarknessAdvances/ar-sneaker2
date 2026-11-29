@@ -68,16 +68,15 @@
         }
         .btn-ar:hover { transform: translateY(-2px); }
 
-        /* Стили для цитаты */
         .quote-block {
-            margin-top: 30px;
+            margin-top: 60px; 
             padding-left: 20px;
             border-left: 3px solid #ff5722;
             color: #555;
             font-style: italic;
             font-size: 1.1rem;
             line-height: 1.4;
-            white-space: pre-line; /* Чтобы переносы строк работали */
+            white-space: pre-line; 
         }
         
         .canvas-container { 
@@ -142,7 +141,6 @@
     <!-- ВИТРИНА -->
     <div class="main-hero">
         <div class="info-panel">
-            <!-- По умолчанию Reebok -->
             <h1 id="model-name">Reebok Pump Plus Tech</h1>
             <h2 id="model-desc">Технологии комфорта.</h2>
             
@@ -155,7 +153,6 @@
 
             <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
 
-            <!-- Блок для цитаты -->
             <div class="quote-block" id="model-quote">
                 "Марафонская дистанция преодолена... <br>Конечно бежим дальше!"
             </div>
@@ -191,40 +188,44 @@
     <!-- СКРИПТЫ -->
     <script>
         // ==========================================
-        // МАССИВ С ДАННЫМИ О ТОВАРАХ (ДОБАВЛЕНЫ ЦИТАТЫ)
+        // МАССИВ С ДАННЫМИ О ТОВАРАХ (ИСПРАВЛЕН ПОВОРОТ)
         // ==========================================
         const products = [
             {
                 id: 'reebok', name: 'Reebok Pump Plus Tech', desc: 'Технологии комфорта.',
                 mat: 'Трикотаж', weight: '260 грамм', sole: 'Поддержка голени', season: 'Осень',
                 modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
-                yOffset: -0.1, // Опустили чуть ниже
+                yOffset: -0.1, 
                 arScale: 4,
-                quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"'
+                quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"',
+                yRotation: Math.PI // <--- ПОВОРОТ ВОКРУГ ОСИ Y (на 180 градусов)
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
                 modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
-                yOffset: -0.8, // Опустили чуть ниже
+                yOffset: -0.8, 
                 arScale: 8,
-                quote: '"Марафон был всего лишь разогревом..."'
+                quote: '"Марафон был всего лишь разогревом..."',
+                yRotation: 0
             },
             {
                 id: 'lebron', name: 'Nike_Lebron_XIX', desc: 'Мощь на паркете.',
                 mat: 'Кожа и сетка', weight: '320 грамм', sole: 'Максимальная амортизация', season: 'Зима / Весна',
                 modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры',
-                yOffset: -0.8, // Опустили чуть ниже
+                yOffset: -0.8, 
                 arScale: 8,
-                quote: '"После марафона грызть паркет?<br>Я ещё и кольцо оторву!"'
+                quote: '"После марафона грызть паркет?<br>Я ещё и кольцо оторву!"',
+                yRotation: 0
             },
             {
                 id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
                 mat: 'Дышащий текстиль', weight: '240 грамм', sole: 'Амортизирующая пена EVA', season: 'Весна / Осень',
                 modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
-                yOffset: -2.5, // Оставляем как было
+                yOffset: -2.5, 
                 arScale: 4,
-                quote: '"Для тех, кто после марафонской дистанции решил не останавливаться"'
+                quote: '"Для тех, кто после марафонской дистанции решил не останавливаться"',
+                yRotation: 0
             }
         ];
 
@@ -298,11 +299,19 @@
 
                 currentModel = gltf.scene;
                 
+                // СБРАСЫВАЕМ ВСЕ ТРАНСФОРМАЦИИ
+                currentModel.position.set(0, 0, 0);
+                currentModel.scale.set(1, 1, 1);
+                currentModel.rotation.set(0, 0, 0); 
+                
+                // Применяем индивидуальный поворот по Y
+                if (product.yRotation) {
+                    currentModel.rotation.y = product.yRotation;
+                }
+
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
                 
-                currentModel.position.set(0, 0, 0);
-                currentModel.scale.set(1, 1, 1);
                 currentModel.position.sub(center); 
                 currentModel.position.y += product.yOffset; 
 
@@ -339,7 +348,6 @@
                 <div class="spec-item"><span>Сезон</span><strong>${product.season}</strong></div>
             `;
 
-            // Обновляем цитату
             document.getElementById('model-quote').innerHTML = product.quote;
 
             loadModel(product); 
