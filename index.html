@@ -174,29 +174,39 @@
 
     <!-- СКРИПТЫ -->
     <script>
+        // ==========================================
+        // МАССИВ С ДАННЫМИ О ТОВАРАХ
+        // ==========================================
         const products = [
             {
                 id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
                 mat: 'Дышащий текстиль', weight: '240 грамм', sole: 'Амортизирующая пена EVA', season: 'Весна / Осень',
-                modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек'
+                modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
+                camY: 1.5 // Камера смотрит ВЫШЕ, значит модель визуально НИЖЕ
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
-                modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка'
+                modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
+                camY: 0.5 // Чуть выше центра
             },
             {
                 id: 'lebron', name: 'Nike_Lebron_XIX', desc: 'Мощь на паркете.',
                 mat: 'Кожа и сетка', weight: '320 грамм', sole: 'Максимальная амортизация', season: 'Зима / Весна',
-                modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры'
+                modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры',
+                camY: 0.5 // Чуть выше центра
             },
             {
                 id: 'reebok', name: 'Reebok Pump Plus Tech', desc: 'Технологии комфорта.',
                 mat: 'Трикотаж', weight: '260 грамм', sole: 'Поддержка голени', season: 'Осень',
-                modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации'
+                modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
+                camY: 0 // Идеальный центр
             }
         ];
 
+        // ==========================================
+        // 3D ПРЕВЬЮ (THREE.JS)
+        // ==========================================
         let scene, camera, renderer, currentModel, loader;
         
         function init3D() {
@@ -205,6 +215,7 @@
             
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            // Изначально камера смотрит в центр (0,0,0) с расстояния 5
             camera.position.set(0, 0, 5); 
 
             renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
@@ -220,7 +231,7 @@
             scene.add(fillLight);
 
             loader = new THREE.GLTFLoader();
-            loadModel(products[0].modelPath);
+            loadModel(products[0]);
             animate();
 
             let isDragging = false;
@@ -252,31 +263,35 @@
             });
         }
 
-        function loadModel(path) {
+        function loadModel(product) {
             const loaderDiv = document.getElementById('loader');
             loaderDiv.style.display = 'block';
 
-            loader.load(path, (gltf) => {
+            loader.load(product.modelPath, (gltf) => {
                 if (currentModel) {
                     scene.remove(currentModel);
                 }
 
                 currentModel = gltf.scene;
                 
-                // Универсальное центрирование
+                // 1. Центрируем модель в координатах (0,0,0)
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
-                
-                currentModel.position.set(0, 0, 0);
                 currentModel.position.sub(center); 
 
-                // Автомасштабирование
+                // 2. Автомасштабирование
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
                 const scaleFactor = 2.5 / maxDim; 
                 currentModel.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
                 scene.add(currentModel);
+                
+                // 3. ДВИГАЕМ КАМЕРУ ВВЕРХ! 
+                // Если камера смотрит выше центра, то модель кажется намного ниже.
+                camera.position.y = product.camY;
+                camera.lookAt(0, 0, 0); // Камера по-прежнему смотрит в центр сцены
+
                 loaderDiv.style.display = 'none';
             }, 
             undefined, 
@@ -304,7 +319,8 @@
                 <div class="spec-item"><span>Сезон</span><strong>${product.season}</strong></div>
             `;
 
-            loadModel(product.modelPath);
+            loadModel(product); 
+            
             document.getElementById('ar-model').setAttribute('gltf-model', product.modelPath);
 
             document.querySelectorAll('.card').forEach((card, i) => {
@@ -329,6 +345,9 @@
             });
         });
 
+        // ==========================================
+        // AR РЕЖИМ
+        // ==========================================
         const arView = document.getElementById('ar-view');
 
         function startAR() {
