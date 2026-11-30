@@ -198,8 +198,7 @@
                 id: 'uptempo', name: 'Nike Air Uptempo Sneakers', desc: 'Ретро-стиль и мощь.',
                 mat: 'Кожа и нейлон', weight: '350 грамм', sole: 'Максимальная амортизация', season: 'Всесезон',
                 modelPath: 'nike_air_uptempo_sneaker3d_scanned_low_poly.glb', shortDesc: 'Легендарный дизайн 90-х',
-                yOffset: -0.2, // ПОДНЯЛИ ЧУТЬ ВЫШЕ
-                arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
+                yOffset: -0.2, arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Воздух, который ты заслужил."',
                 buyLink: 'https://www.ozon.ru/product/krossovki-nike-air-more-uptempo-415082-002-1579366036/?at=1t6s1_734hwiIaTegZ2Q3pgQLhvLkuGx&sh=fVWnQdSfMg',
                 yRotation: Math.PI + Math.PI / 2, 
@@ -212,13 +211,13 @@
                 yOffset: -0.8, arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Полёт — это свобода."',
                 buyLink: 'https://www.ozon.ru/product/krossovki-1-retro-high-1785547089/?at=1tas1Yzds0t0QnnpYSEyLH-XkSux2z4b&sh=fVWnQRFc6Q',
-                yRotation: Math.PI, // 1-Й СТИЛЬ (ОСНОВНОЙ) ПОВЕРНУЛИ НА 180
+                yRotation: 0,
                 colorOptions: [
-                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: Math.PI }, 
-                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI + Math.PI / 2 }, 
+                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, // 1-й стиль: как было
+                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI }, // 2-й стиль: поворот 180
                     { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
-                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: Math.PI / 2 }, // 4-Й СТИЛЬ ПОВЕРНУЛИ НА 90
-                    { color: 'linear-gradient(135deg, #87CEEB 33%, #000080 33%, #000080 66%, white 66%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.4, xOffset: -0.5, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, // 4-й стиль: как было
+                    // 5-й стиль удален
                     { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 } 
                 ]
             },
