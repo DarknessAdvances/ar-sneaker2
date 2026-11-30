@@ -55,21 +55,39 @@
         .info-panel h1 { font-size: 3.5rem; margin-bottom: 10px; color: #222; line-height: 1.1; }
         .info-panel h2 { font-size: 1.5rem; color: #666; font-weight: 400; margin-bottom: 40px; }
         
-        .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 50px; }
+        .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
         .spec-item { background: #f8f8f8; padding: 15px; border-radius: 8px; border-left: 4px solid #ff5722; }
         .spec-item span { display: block; font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
         .spec-item strong { font-size: 1.1rem; color: #333; }
         
-        .btn-ar {
-            padding: 18px 40px; background: linear-gradient(135deg, #ff5722, #e64a19); color: white;
-            text-decoration: none; font-size: 1.2rem; font-weight: bold; border-radius: 30px;
-            text-align: center; cursor: pointer; border: none; box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
-            transition: transform 0.2s; width: fit-content;
+        /* Кнопки */
+        .btn-ar, .btn-buy {
+            padding: 18px 40px; 
+            color: white;
+            text-decoration: none; 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            border-radius: 30px;
+            text-align: center; 
+            cursor: pointer; 
+            border: none; 
+            transition: transform 0.2s; 
+            width: fit-content;
+            display: inline-block;
+            margin-right: 15px;
         }
-        .btn-ar:hover { transform: translateY(-2px); }
+        .btn-ar {
+            background: linear-gradient(135deg, #ff5722, #e64a19); 
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+        }
+        .btn-buy {
+            background: linear-gradient(135deg, #222, #444); 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .btn-ar:hover, .btn-buy:hover { transform: translateY(-2px); }
 
         .quote-block {
-            margin-top: 60px; 
+            margin-top: 40px; 
             padding-left: 20px;
             border-left: 3px solid #ff5722;
             color: #555;
@@ -151,7 +169,11 @@
                 <div class="spec-item"><span>Сезон</span><strong>Осень</strong></div>
             </div>
 
-            <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
+            <!-- Блок с кнопками -->
+            <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px;">
+                <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
+                <a href="#" id="buy-btn" class="btn-buy" target="_blank">Приобрести</a>
+            </div>
 
             <div class="quote-block" id="model-quote">
                 "Марафонская дистанция преодолена... <br>Конечно бежим дальше!"
@@ -188,7 +210,7 @@
     <!-- СКРИПТЫ -->
     <script>
         // ==========================================
-        // МАССИВ С ДАННЫМИ О ТОВАРАХ (ИСПРАВЛЕН ПОВОРОТ)
+        // МАССИВ С ДАННЫМИ О ТОВАРАХ (ССЫЛКИ И AR-ПОВОРОТЫ)
         // ==========================================
         const products = [
             {
@@ -197,26 +219,32 @@
                 modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
                 yOffset: -0.1, 
                 arScale: 4,
+                arYOffset: -0.1, // Сдвиг в AR
+                arRotation: '0 0 0', // Поворот в AR
                 quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"',
-                yRotation: Math.PI // <--- ПОВОРОТ ВОКРУГ ОСИ Y (на 180 градусов)
+                buyLink: 'https://poizonshop.ru/product/reebok-pump-plus-tech-1041601?sku=600268694'
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
                 modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
                 yOffset: -0.8, 
-                arScale: 8,
+                arScale: 16, // Увеличили в 4 раза (было 8)
+                arYOffset: -0.1, 
+                arRotation: '0 0 180', // Поворот по Z на 180 в AR
                 quote: '"Марафон был всего лишь разогревом..."',
-                yRotation: 0
+                buyLink: 'https://sketchfab.com/3d-models/snk-nike-4x-shapes-bb4d3a054e0b45c382ee2a0923d61074'
             },
             {
                 id: 'lebron', name: 'Nike_Lebron_XIX', desc: 'Мощь на паркете.',
                 mat: 'Кожа и сетка', weight: '320 грамм', sole: 'Максимальная амортизация', season: 'Зима / Весна',
                 modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры',
                 yOffset: -0.8, 
-                arScale: 8,
+                arScale: 16, // Увеличили в 4 раза
+                arYOffset: -0.1, 
+                arRotation: '0 0 180', // Поворот по Z на 180 в AR
                 quote: '"После марафона грызть паркет?<br>Я ещё и кольцо оторву!"',
-                yRotation: 0
+                buyLink: 'https://www.ozon.ru/product/krossovki-nike-lebron-19-dc9340-500-1576018670/?at=1h-p1PbQ9DuiyrJ6FT3VB8Ihwv79ASwP&sh=WXw4vL3DSA'
             },
             {
                 id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
@@ -224,13 +252,15 @@
                 modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
                 yOffset: -2.5, 
                 arScale: 4,
+                arYOffset: -1.5, // Сильно опускаем вниз в AR, так как центр смещен
+                arRotation: '0 0 0',
                 quote: '"Для тех, кто после марафонской дистанции решил не останавливаться"',
-                yRotation: 0
+                buyLink: 'https://www.ozon.ru/product/krossovki-nike-revolution-6-dc3728-003-1579380400/?at=1h-p1YdtTlsfatnOQTGYFS_cEnCx0zy4&sh=WXw4vOVNew'
             }
         ];
 
         // ==========================================
-        // 3D ПРЕВЬЮ (THREE.JS)
+        // 3D ПРЕВЬЮ (THREE.JS) - ОСТАЕТСЯ БЕЗ ИЗМЕНЕНИЙ
         // ==========================================
         let scene, camera, renderer, currentModel, loader;
         
@@ -299,16 +329,10 @@
 
                 currentModel = gltf.scene;
                 
-                // СБРАСЫВАЕМ ВСЕ ТРАНСФОРМАЦИИ
                 currentModel.position.set(0, 0, 0);
                 currentModel.scale.set(1, 1, 1);
                 currentModel.rotation.set(0, 0, 0); 
                 
-                // Применяем индивидуальный поворот по Y
-                if (product.yRotation) {
-                    currentModel.rotation.y = product.yRotation;
-                }
-
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
                 
@@ -350,11 +374,23 @@
 
             document.getElementById('model-quote').innerHTML = product.quote;
 
+            // Обновляем ссылку на покупку
+            const buyBtn = document.getElementById('buy-btn');
+            if (product.buyLink) {
+                buyBtn.href = product.buyLink;
+                buyBtn.style.display = 'inline-block'; // Показываем кнопку
+            } else {
+                buyBtn.style.display = 'none'; // Скрываем, если ссылки нет
+            }
+
             loadModel(product); 
             
+            // Обновляем AR-модель
             const arModel = document.getElementById('ar-model');
             arModel.setAttribute('gltf-model', product.modelPath);
             arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
+            arModel.setAttribute('rotation', product.arRotation); // Поворот в AR
+            arModel.setAttribute('position', `0 ${product.arYOffset} 0`); // Смещение в AR
 
             document.querySelectorAll('.card').forEach((card, i) => {
                 if (i === index) card.classList.add('active');
@@ -376,6 +412,9 @@
                 card.onclick = () => selectProduct(index);
                 grid.appendChild(card);
             });
+
+            // Инициализируем кнопку покупки для первого товара
+            document.getElementById('buy-btn').href = products[0].buyLink;
         });
 
         // ==========================================
