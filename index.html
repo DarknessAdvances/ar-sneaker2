@@ -19,37 +19,43 @@
         }
 
         /* ==========================================
-           ШАПКА САЙТА
+           ШАПКА САЙТА (ИСПОЛЬЗУЕМ GRID)
            ========================================== */
         header {
             position: fixed; top: 0; left: 0; width: 100%; height: 90px;
             background-color: #222; color: white;
-            display: flex; 
-            justify-content: center; /* Центрируем всё содержимое */
+            display: grid;
+            grid-template-columns: 1fr auto 1fr; /* 3 колонки: левая, центр, правая */
             align-items: center;
             padding: 0 50px; z-index: 1000;
             box-shadow: 0 2px 10px rgba(0,0,0,0.2);
         }
         
-        /* Логотип по центру */
-        header .logo-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        header .logo-container img {
-            height: 70px; /* Сделали логотип больше (было 50px) */
-            width: auto;
+        /* Текст слева */
+        header .logo-text { 
+            font-size: 2.2rem; 
+            font-weight: 900; 
+            letter-spacing: 2px; 
+            justify-self: start; /* Прижимаем к левому краю */
         }
 
-        /* Слоган справа (абсолютное позиционирование) */
+        /* Картинка по центру */
+        header .logo-image {
+            justify-self: center; /* Прижимаем к центру */
+        }
+        header .logo-image img {
+            height: 70px; /* Размер картинки */
+            width: auto;
+            display: block;
+        }
+
+        /* Слоган справа */
         header .slogan { 
-            position: absolute;
-            right: 50px; /* Прибиваем к правому краю */
             font-size: 1.5rem; 
             font-style: italic; 
             color: #ff5722; 
             font-weight: 600; 
+            justify-self: end; /* Прижимаем к правому краю */
         }
 
         /* ==========================================
@@ -162,10 +168,11 @@
             .main-hero { flex-direction: column; height: auto; }
             .info-panel { padding: 30px 20px; height: auto; }
             .canvas-container { height: 50vh; }
-            header { padding: 0 20px; flex-direction: column; justify-content: center; gap: 10px; height: 110px; }
-            body { padding-top: 110px; }
-            header .logo-container img { height: 45px; }
-            header .slogan { position: static; font-size: 1rem; }
+            header { padding: 0 20px; grid-template-columns: 1fr auto 1fr; height: 100px; }
+            body { padding-top: 100px; }
+            header .logo-text { font-size: 1.5rem; }
+            header .logo-image img { height: 45px; }
+            header .slogan { font-size: 1rem; }
             .btn-buy { margin-left: 0; margin-top: 15px; }
         }
     </style>
@@ -174,11 +181,13 @@
 
     <!-- ШАПКА САЙТА -->
     <header>
-        <!-- Логотип по центру -->
-        <div class="logo-container">
+        <!-- Слева -->
+        <div class="logo-text">MarINEr</div>
+        <!-- По центру -->
+        <div class="logo-image">
             <img src="Logo.png" alt="MarINEr Logo">
         </div>
-        <!-- Слоган прибит к правому краю -->
+        <!-- Справа -->
         <div class="slogan">Marathon Is Not Enough.</div>
     </header>
 
@@ -249,7 +258,7 @@
                 arRotation: '0 0 0', 
                 quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"',
                 buyLink: 'https://poizonshop.ru/product/reebok-pump-plus-tech-1041601?sku=600268694',
-                yRotation: Math.PI // Вращение вокруг вертикальной оси
+                yRotation: Math.PI 
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
