@@ -200,8 +200,8 @@
                 modelPath: 'nike_air_uptempo_sneaker3d_scanned_low_poly.glb', shortDesc: 'Легендарный дизайн 90-х',
                 yOffset: -0.4, arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Воздух, который ты заслужил."',
-                buyLink: 'https://www.ozon.ru/product/krossovki-nike-air-more-uptempo-415082-002-1579366036/?at=1t6s1_734hwiIaTegZ2Q3pgQLhvLkuGx&sh=fVWnQdSfMg', // НОВАЯ ССЫЛКА
-                zRotation: Math.PI, // ИСПОЛЬЗУЕМ Z ВМЕСТО Y ДЛЯ ПОВОРОТА
+                buyLink: 'https://www.ozon.ru/product/krossovki-nike-air-more-uptempo-415082-002-1579366036/?at=1t6s1_734hwiIaTegZ2Q3pgQLhvLkuGx&sh=fVWnQdSfMg',
+                yRotation: Math.PI, // ВОЗВРАЩАЕМ ПОВОРОТ ПО ОСИ Y
                 colorOptions: null
             },
             {
@@ -210,15 +210,15 @@
                 modelPath: 'air_jordan.glb', shortDesc: 'Культовая модель',
                 yOffset: -0.8, arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Полёт — это свобода."',
-                buyLink: 'https://www.ozon.ru/product/krossovki-1-retro-high-1785547089/?at=1tas1Yzds0t0QnnpYSEyLH-XkSux2z4b&sh=fVWnQRFc6Q', // НОВАЯ ССЫЛКА
+                buyLink: 'https://www.ozon.ru/product/krossovki-1-retro-high-1785547089/?at=1tas1Yzds0t0QnnpYSEyLH-XkSux2z4b&sh=fVWnQRFc6Q',
                 yRotation: 0,
                 colorOptions: [
-                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, zRotation: 0 }, 
-                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: 0, zRotation: Math.PI }, // ПОВОРОТ Z
-                    { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, zRotation: 0 }, 
-                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, zRotation: 0 }, 
-                    { color: 'linear-gradient(135deg, #87CEEB 33%, #000080 33%, #000080 66%, white 66%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.4, xOffset: -0.5, yRotation: 0, zRotation: 0 }, 
-                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, zRotation: 0 } 
+                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI }, // ВОЗВРАЩАЕМ ПОВОРОТ ПО ОСИ Y
+                    { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, #87CEEB 33%, #000080 33%, #000080 66%, white 66%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.4, xOffset: -0.5, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 } 
                 ]
             },
             {
@@ -317,7 +317,6 @@
             const yOffset = options.yOffset !== undefined ? options.yOffset : -0.8;
             const xOffset = options.xOffset !== undefined ? options.xOffset : 0;
             const yRotation = options.yRotation !== undefined ? options.yRotation : 0;
-            const zRotation = options.zRotation !== undefined ? options.zRotation : 0;
 
             loader.load(path, (gltf) => {
                 if (currentModel) {
@@ -331,9 +330,8 @@
                 currentModel.scale.set(1, 1, 1);
                 currentModel.rotation.set(0, 0, 0); 
                 
-                // Применяем индивидуальные повороты
+                // Применяем ТОЛЬКО ПОВОРОТ ПО Y
                 currentModel.rotation.y = yRotation;
-                currentModel.rotation.z = zRotation;
 
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
@@ -360,8 +358,7 @@
         function loadModel(product) {
             loadModelByPath(product.modelPath, {
                 yOffset: product.yOffset,
-                yRotation: product.yRotation,
-                zRotation: product.zRotation // Передаем zRotation, если есть
+                yRotation: product.yRotation
             });
         }
 
@@ -412,8 +409,7 @@
                         loadModelByPath(opt.modelPath, {
                             yOffset: opt.yOffset,
                             xOffset: opt.xOffset,
-                            yRotation: opt.yRotation,
-                            zRotation: opt.zRotation
+                            yRotation: opt.yRotation
                         });
                     };
                     
@@ -429,8 +425,7 @@
                  loadModelByPath(firstOpt.modelPath, {
                      yOffset: firstOpt.yOffset,
                      xOffset: firstOpt.xOffset,
-                     yRotation: firstOpt.yRotation,
-                     zRotation: firstOpt.zRotation
+                     yRotation: firstOpt.yRotation
                  });
             } else {
                  loadModel(product);
