@@ -74,7 +74,6 @@
             transition: transform 0.2s; 
             width: fit-content;
             display: inline-block;
-            margin-right: 15px;
         }
         .btn-ar {
             background: linear-gradient(135deg, #ff5722, #e64a19); 
@@ -83,6 +82,7 @@
         .btn-buy {
             background: linear-gradient(135deg, #222, #444); 
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            margin-left: 20px; /* ДОБАВИЛИ ОТСТУП СЛЕВА */
         }
         .btn-ar:hover, .btn-buy:hover { transform: translateY(-2px); }
 
@@ -145,6 +145,7 @@
             body { padding-top: 100px; }
             header .logo { font-size: 1.8rem; }
             header .slogan { font-size: 1rem; }
+            .btn-buy { margin-left: 0; margin-top: 15px; }
         }
     </style>
 </head>
@@ -170,7 +171,7 @@
             </div>
 
             <!-- Блок с кнопками -->
-            <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
                 <button class="btn-ar" onclick="startAR()">Примерить в AR</button>
                 <a href="#" id="buy-btn" class="btn-buy" target="_blank">Приобрести</a>
             </div>
@@ -210,7 +211,7 @@
     <!-- СКРИПТЫ -->
     <script>
         // ==========================================
-        // МАССИВ С ДАННЫМИ О ТОВАРАХ (ССЫЛКИ И AR-ПОВОРОТЫ)
+        // МАССИВ С ДАННЫМИ О ТОВАРАХ
         // ==========================================
         const products = [
             {
@@ -219,32 +220,35 @@
                 modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
                 yOffset: -0.1, 
                 arScale: 4,
-                arYOffset: -0.1, // Сдвиг в AR
-                arRotation: '0 0 0', // Поворот в AR
+                arYOffset: -0.1, 
+                arRotation: '0 0 0', 
                 quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"',
-                buyLink: 'https://poizonshop.ru/product/reebok-pump-plus-tech-1041601?sku=600268694'
+                buyLink: 'https://poizonshop.ru/product/reebok-pump-plus-tech-1041601?sku=600268694',
+                zRotation: Math.PI // <--- ПОВОРОТ В ЛЕНДИНГЕ ПО ОСИ Z (180 градусов)
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
                 modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
                 yOffset: -0.8, 
-                arScale: 16, // Увеличили в 4 раза (было 8)
+                arScale: 16, 
                 arYOffset: -0.1, 
-                arRotation: '0 0 180', // Поворот по Z на 180 в AR
+                arRotation: '0 180 0', // <--- ПОВОРОТ В AR ПО ОСИ Y
                 quote: '"Марафон был всего лишь разогревом..."',
-                buyLink: 'https://sketchfab.com/3d-models/snk-nike-4x-shapes-bb4d3a054e0b45c382ee2a0923d61074'
+                buyLink: 'https://sketchfab.com/3d-models/snk-nike-4x-shapes-bb4d3a054e0b45c382ee2a0923d61074',
+                zRotation: 0
             },
             {
                 id: 'lebron', name: 'Nike_Lebron_XIX', desc: 'Мощь на паркете.',
                 mat: 'Кожа и сетка', weight: '320 грамм', sole: 'Максимальная амортизация', season: 'Зима / Весна',
                 modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры',
                 yOffset: -0.8, 
-                arScale: 16, // Увеличили в 4 раза
+                arScale: 16, 
                 arYOffset: -0.1, 
-                arRotation: '0 0 180', // Поворот по Z на 180 в AR
+                arRotation: '0 180 0', // <--- ПОВОРОТ В AR ПО ОСИ Y
                 quote: '"После марафона грызть паркет?<br>Я ещё и кольцо оторву!"',
-                buyLink: 'https://www.ozon.ru/product/krossovki-nike-lebron-19-dc9340-500-1576018670/?at=1h-p1PbQ9DuiyrJ6FT3VB8Ihwv79ASwP&sh=WXw4vL3DSA'
+                buyLink: 'https://www.ozon.ru/product/krossovki-nike-lebron-19-dc9340-500-1576018670/?at=1h-p1PbQ9DuiyrJ6FT3VB8Ihwv79ASwP&sh=WXw4vL3DSA',
+                zRotation: 0
             },
             {
                 id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
@@ -252,15 +256,16 @@
                 modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
                 yOffset: -2.5, 
                 arScale: 4,
-                arYOffset: -1.5, // Сильно опускаем вниз в AR, так как центр смещен
-                arRotation: '0 0 0',
+                arYOffset: -0.1, // <--- ВЕРНУЛИ НА МЕСТО
+                arRotation: '0 0 0', // <--- ВЕРНУЛИ НА МЕСТО
                 quote: '"Для тех, кто после марафонской дистанции решил не останавливаться"',
-                buyLink: 'https://www.ozon.ru/product/krossovki-nike-revolution-6-dc3728-003-1579380400/?at=1h-p1YdtTlsfatnOQTGYFS_cEnCx0zy4&sh=WXw4vOVNew'
+                buyLink: 'https://www.ozon.ru/product/krossovki-nike-revolution-6-dc3728-003-1579380400/?at=1h-p1YdtTlsfatnOQTGYFS_cEnCx0zy4&sh=WXw4vOVNew',
+                zRotation: 0
             }
         ];
 
         // ==========================================
-        // 3D ПРЕВЬЮ (THREE.JS) - ОСТАЕТСЯ БЕЗ ИЗМЕНЕНИЙ
+        // 3D ПРЕВЬЮ (THREE.JS)
         // ==========================================
         let scene, camera, renderer, currentModel, loader;
         
@@ -329,10 +334,16 @@
 
                 currentModel = gltf.scene;
                 
+                // СБРАСЫВАЕМ ВСЕ ТРАНСФОРМАЦИИ
                 currentModel.position.set(0, 0, 0);
                 currentModel.scale.set(1, 1, 1);
                 currentModel.rotation.set(0, 0, 0); 
                 
+                // Применяем поворот по Z для лендинга (если задан)
+                if (product.zRotation) {
+                    currentModel.rotation.z = product.zRotation;
+                }
+
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
                 
@@ -374,23 +385,21 @@
 
             document.getElementById('model-quote').innerHTML = product.quote;
 
-            // Обновляем ссылку на покупку
             const buyBtn = document.getElementById('buy-btn');
             if (product.buyLink) {
                 buyBtn.href = product.buyLink;
-                buyBtn.style.display = 'inline-block'; // Показываем кнопку
+                buyBtn.style.display = 'inline-block'; 
             } else {
-                buyBtn.style.display = 'none'; // Скрываем, если ссылки нет
+                buyBtn.style.display = 'none'; 
             }
 
             loadModel(product); 
             
-            // Обновляем AR-модель
             const arModel = document.getElementById('ar-model');
             arModel.setAttribute('gltf-model', product.modelPath);
             arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
-            arModel.setAttribute('rotation', product.arRotation); // Поворот в AR
-            arModel.setAttribute('position', `0 ${product.arYOffset} 0`); // Смещение в AR
+            arModel.setAttribute('rotation', product.arRotation); 
+            arModel.setAttribute('position', `0 ${product.arYOffset} 0`); 
 
             document.querySelectorAll('.card').forEach((card, i) => {
                 if (i === index) card.classList.add('active');
@@ -413,7 +422,6 @@
                 grid.appendChild(card);
             });
 
-            // Инициализируем кнопку покупки для первого товара
             document.getElementById('buy-btn').href = products[0].buyLink;
         });
 
