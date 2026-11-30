@@ -198,10 +198,10 @@
                 id: 'uptempo', name: 'Nike Air Uptempo Sneakers', desc: 'Ретро-стиль и мощь.',
                 mat: 'Кожа и нейлон', weight: '350 грамм', sole: 'Максимальная амортизация', season: 'Всесезон',
                 modelPath: 'nike_air_uptempo_sneaker3d_scanned_low_poly.glb', shortDesc: 'Легендарный дизайн 90-х',
-                yOffset: -0.03, // Опустили в лендинге на ~3 пикселя (примерно -0.03)
-                arScale: 1.6, // Уменьшили в ~5 раз (было 8)
+                yOffset: -0.03, 
+                arScale: 1.6, 
                 arYOffset: -0.1, 
-                arRotation: '0 0 90', // Поворот в AR на 90* по Z
+                arRotation: '0 270 0', // ИСПРАВЛЕНО: поворот по Y
                 quote: '"Воздух, который ты заслужил."',
                 buyLink: 'https://www.ozon.ru/product/krossovki-nike-air-more-uptempo-415082-002-1579366036/?at=1t6s1_734hwiIaTegZ2Q3pgQLhvLkuGx&sh=fVWnQdSfMg',
                 yRotation: Math.PI + Math.PI / 2, 
@@ -212,9 +212,9 @@
                 mat: 'Кожа', weight: '310 грамм', sole: 'Air Max', season: 'Всесезон',
                 modelPath: 'air_jordan.glb', shortDesc: 'Культовая модель',
                 yOffset: -0.8, 
-                arScale: 12, // Увеличили в 1.5 раза (было 8)
+                arScale: 12, 
                 arYOffset: -0.1, 
-                arRotation: '0 0 180', // Поворот в AR на 180* по Z
+                arRotation: '0 180 0', // ИСПРАВЛЕНО: поворот по Y
                 quote: '"Полёт — это свобода."',
                 buyLink: 'https://www.ozon.ru/product/krossovki-1-retro-high-1785547089/?at=1tas1Yzds0t0QnnpYSEyLH-XkSux2z4b&sh=fVWnQRFc6Q',
                 yRotation: 0,
@@ -223,7 +223,7 @@
                     { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI / 2 }, 
                     { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
                     { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
-                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.6, xOffset: -0.5, yRotation: 0 } // Подняли последний стиль
+                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.6, xOffset: -0.5, yRotation: 0 } 
                 ]
             },
             {
@@ -231,7 +231,7 @@
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
                 modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
                 yOffset: -0.8, 
-                arScale: 24, // Увеличили в 1.5 раза (было 16)
+                arScale: 24, 
                 arYOffset: -0.1, 
                 arRotation: '0 180 0', 
                 quote: '"Марафон был всего лишь разогревом..."',
