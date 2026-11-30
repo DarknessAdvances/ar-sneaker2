@@ -61,24 +61,16 @@
         .btn-buy { background: linear-gradient(135deg, #222, #444); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); margin-left: 25px; }
         .btn-ar:hover, .btn-buy:hover { transform: translateY(-2px); }
 
-        /* Блок с цитатой */
         .quote-block {
             margin-top: 30px; padding-left: 20px; border-left: 3px solid #ff5722;
             color: #555; font-style: italic; font-size: 1.1rem; line-height: 1.4; white-space: pre-line; 
         }
 
-        /* Блок с кружками (расцветки) */
         .color-options {
-            display: none; /* Скрыто по умолчанию */
-            margin-top: 20px;
-            gap: 12px;
+            display: none; margin-top: 20px; gap: 12px;
         }
         .color-circle {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid transparent;
+            width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
             transition: transform 0.2s, border 0.2s;
         }
         .color-circle:hover { transform: scale(1.1); }
@@ -155,7 +147,6 @@
                 "Марафонская дистанция преодолена... <br>Конечно бежим дальше!"
             </div>
 
-            <!-- Блок с кружками для Air Jordan -->
             <div class="color-options" id="color-options">
                 <!-- Кружки будут сгенерированы скриптом -->
             </div>
@@ -198,87 +189,66 @@
                 id: 'reebok', name: 'Reebok Pump Plus Tech', desc: 'Технологии комфорта.',
                 mat: 'Трикотаж', weight: '260 грамм', sole: 'Поддержка голени', season: 'Осень',
                 modelPath: 'sneaker.glb', shortDesc: 'Инновационная система фиксации',
-                yOffset: -0.1, 
-                arScale: 4,
-                arYOffset: -0.1, 
-                arRotation: '0 0 0', 
+                yOffset: -0.1, arScale: 4, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"',
                 buyLink: 'https://poizonshop.ru/product/reebok-pump-plus-tech-1041601?sku=600268694',
-                yRotation: Math.PI,
-                colorOptions: null // Нет опций цвета
+                yRotation: Math.PI, colorOptions: null
             },
             {
-                id: 'uptempo', name: 'Nike Air Uptempo Sneaker', desc: 'Ретро-стиль и мощь.',
+                id: 'uptempo', name: 'Nike Air Uptempo Sneakers', desc: 'Ретро-стиль и мощь.', // Добавили 's'
                 mat: 'Кожа и нейлон', weight: '350 грамм', sole: 'Максимальная амортизация', season: 'Всесезон',
                 modelPath: 'nike_air_uptempo_sneaker3d_scanned_low_poly.glb', shortDesc: 'Легендарный дизайн 90-х',
-                yOffset: -0.8, 
-                arScale: 8, 
-                arYOffset: -0.1, 
-                arRotation: '0 0 0', 
+                yOffset: -0.4, // Подняли повыше
+                arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Воздух, который ты заслужил."',
-                buyLink: 'https://www.nike.com/', // Замените на реальную ссылку при наличии
-                yRotation: 0,
+                buyLink: 'https://www.nike.com/', 
+                yRotation: Math.PI, // Повернули носком к зрителю
                 colorOptions: null
             },
             {
                 id: 'jordan', name: 'Nike Air Jordan', desc: 'Легенда баскетбола.',
                 mat: 'Кожа', weight: '310 грамм', sole: 'Air Max', season: 'Всесезон',
                 modelPath: 'air_jordan.glb', shortDesc: 'Культовая модель',
-                yOffset: -0.8, 
-                arScale: 8, 
-                arYOffset: -0.1, 
-                arRotation: '0 0 0', 
+                yOffset: -0.8, arScale: 8, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Полёт — это свобода."',
                 buyLink: 'https://www.nike.com/', 
                 yRotation: 0,
-                // Настройки для кружков расцветок
+                // ИНДИВИДУАЛЬНЫЕ НАСТРОЙКИ ДЛЯ КАЖДОГО КРУЖКА
                 colorOptions: [
-                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb' }, // 1. Красно-бело-черный
-                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb' }, // 2. Черно-бело-красный
-                    { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb' }, // 3. Голубо-желто-розовый
-                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb' }, // 4. Серо-белый
-                    { color: 'linear-gradient(135deg, #87CEEB 33%, #000080 33%, #000080 66%, white 66%)', modelPath: 'stylized_sneaker.glb' }, // 5. Голубо-темносиний-белый (замените модель, если есть)
-                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb' } // 6. Коричнево-бело-черный
+                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI }, // 2-й стиль: поднят и повернут
+                    { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 }, 
+                    { color: 'linear-gradient(135deg, #87CEEB 33%, #000080 33%, #000080 66%, white 66%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.4, xOffset: -0.5, yRotation: 0 }, // 5-й стиль: поднят и левее
+                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.8, xOffset: 0, yRotation: 0 } 
                 ]
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
                 mat: 'Синтетическая кожа', weight: '280 грамм', sole: 'Пена Zoom Air', season: 'Всесезон',
                 modelPath: 'snk_nike_4x_shapes.glb', shortDesc: 'Уникальный дизайн и поддержка',
-                yOffset: -0.8, 
-                arScale: 16, 
-                arYOffset: -0.1, 
-                arRotation: '0 180 0', 
+                yOffset: -0.8, arScale: 16, arYOffset: -0.1, arRotation: '0 180 0', 
                 quote: '"Марафон был всего лишь разогревом..."',
                 buyLink: 'https://sketchfab.com/3d-models/snk-nike-4x-shapes-bb4d3a054e0b45c382ee2a0923d61074',
-                yRotation: 0,
-                colorOptions: null
+                yRotation: 0, colorOptions: null
             },
             {
                 id: 'lebron', name: 'Nike_Lebron_XIX', desc: 'Мощь на паркете.',
                 mat: 'Кожа и сетка', weight: '320 грамм', sole: 'Максимальная амортизация', season: 'Зима / Весна',
                 modelPath: 'nike_lebron_xix_mens_basketball_trainers.glb', shortDesc: 'Баскетбольная модель для игры',
-                yOffset: -0.8, 
-                arScale: 16, 
-                arYOffset: -0.1, 
-                arRotation: '0 180 0', 
+                yOffset: -0.8, arScale: 16, arYOffset: -0.1, arRotation: '0 180 0', 
                 quote: '"После марафона грызть паркет?<br>Я ещё и кольцо оторву!"',
                 buyLink: 'https://www.ozon.ru/product/krossovki-nike-lebron-19-dc9340-500-1576018670/?at=1h-p1PbQ9DuiyrJ6FT3VB8Ihwv79ASwP&sh=WXw4vL3DSA',
-                yRotation: 0,
-                colorOptions: null
+                yRotation: 0, colorOptions: null
             },
             {
                 id: 'rev5', name: 'Nike Revolution 5', desc: 'Легкость, скорость и стиль.',
                 mat: 'Дышащий текстиль', weight: '240 грамм', sole: 'Амортизирующая пена EVA', season: 'Весна / Осень',
                 modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
-                yOffset: -2.5, 
-                arScale: 4,
-                arYOffset: -0.1, 
-                arRotation: '0 0 0', 
+                yOffset: -2.5, arScale: 4, arYOffset: -0.1, arRotation: '0 0 0', 
                 quote: '"Для тех, кто после марафонской дистанции решил не останавливаться"',
                 buyLink: 'https://www.ozon.ru/product/krossovki-nike-revolution-6-dc3728-003-1579380400/?at=1h-p1YdtTlsfatnOQTGYFS_cEnCx0zy4&sh=WXw4vOVNew',
-                yRotation: 0,
-                colorOptions: null
+                yRotation: 0, colorOptions: null
             }
         ];
 
@@ -341,10 +311,15 @@
             });
         }
 
-        // Функция для загрузки модели (принимает путь и сам объект product для настроек)
-        function loadModelByPath(path, product) {
+        // Универсальная функция загрузки модели с настройками
+        function loadModelByPath(path, options = {}) {
             const loaderDiv = document.getElementById('loader');
             loaderDiv.style.display = 'block';
+
+            // Значения по умолчанию, если не переданы
+            const yOffset = options.yOffset !== undefined ? options.yOffset : -0.8;
+            const xOffset = options.xOffset !== undefined ? options.xOffset : 0;
+            const yRotation = options.yRotation !== undefined ? options.yRotation : 0;
 
             loader.load(path, (gltf) => {
                 if (currentModel) {
@@ -353,20 +328,18 @@
 
                 currentModel = gltf.scene;
                 
-                // СБРАСЫВАЕМ ВСЕ ТРАНСФОРМАЦИИ
                 currentModel.position.set(0, 0, 0);
                 currentModel.scale.set(1, 1, 1);
                 currentModel.rotation.set(0, 0, 0); 
                 
-                if (product && product.yRotation) {
-                    currentModel.rotation.y = product.yRotation;
-                }
+                currentModel.rotation.y = yRotation;
 
                 const box = new THREE.Box3().setFromObject(currentModel);
                 const center = box.getCenter(new THREE.Vector3());
                 
                 currentModel.position.sub(center); 
-                if (product) currentModel.position.y += product.yOffset; 
+                currentModel.position.y += yOffset; 
+                currentModel.position.x += xOffset; // Добавили смещение по X
 
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z);
@@ -384,7 +357,10 @@
         }
 
         function loadModel(product) {
-            loadModelByPath(product.modelPath, product);
+            loadModelByPath(product.modelPath, {
+                yOffset: product.yOffset,
+                yRotation: product.yRotation
+            });
         }
 
         function animate() {
@@ -415,26 +391,28 @@
                 buyBtn.style.display = 'none'; 
             }
 
-            // ЛОГИКА ОТОБРАЖЕНИЯ КРУЖКОВ
+            // ЛОГИКА КРУЖКОВ
             const colorContainer = document.getElementById('color-options');
             if (product.colorOptions && product.colorOptions.length > 0) {
                 colorContainer.style.display = 'flex';
-                colorContainer.innerHTML = ''; // Очищаем предыдущие
+                colorContainer.innerHTML = ''; 
                 
                 product.colorOptions.forEach((opt, i) => {
                     const circle = document.createElement('div');
                     circle.className = 'color-circle';
-                    if (i === 0) circle.classList.add('active'); // Первый активен по умолчанию
+                    if (i === 0) circle.classList.add('active'); 
                     circle.style.background = opt.color;
                     
-                    // При клике на кружок меняем модель
                     circle.onclick = () => {
-                        // Убираем активный класс у всех
                         document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
                         circle.classList.add('active');
                         
-                        // Загружаем новую модель
-                        loadModelByPath(opt.modelPath, product);
+                        // Загружаем модель с индивидуальными настройками для этого кружка
+                        loadModelByPath(opt.modelPath, {
+                            yOffset: opt.yOffset,
+                            xOffset: opt.xOffset,
+                            yRotation: opt.yRotation
+                        });
                     };
                     
                     colorContainer.appendChild(circle);
@@ -443,8 +421,17 @@
                 colorContainer.style.display = 'none';
             }
 
-            // Загружаем дефолтную модель для товара
-            loadModel(product); 
+            // Загружаем дефолтную модель (или первую расцветку)
+            if (product.colorOptions && product.colorOptions.length > 0) {
+                 const firstOpt = product.colorOptions[0];
+                 loadModelByPath(firstOpt.modelPath, {
+                     yOffset: firstOpt.yOffset,
+                     xOffset: firstOpt.xOffset,
+                     yRotation: firstOpt.yRotation
+                 });
+            } else {
+                 loadModel(product);
+            }
             
             const arModel = document.getElementById('ar-model');
             arModel.setAttribute('gltf-model', product.modelPath);
