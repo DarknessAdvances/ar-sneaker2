@@ -82,7 +82,7 @@
         .btn-buy {
             background: linear-gradient(135deg, #222, #444); 
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-            margin-left: 20px; /* ДОБАВИЛИ ОТСТУП СЛЕВА */
+            margin-left: 40px; /* УВЕЛИЧИЛИ ОТСТУП СЛЕВА */
         }
         .btn-ar:hover, .btn-buy:hover { transform: translateY(-2px); }
 
@@ -224,7 +224,7 @@
                 arRotation: '0 0 0', 
                 quote: '"Марафонская дистанция преодолена... <br>Конечно бежим дальше!"',
                 buyLink: 'https://poizonshop.ru/product/reebok-pump-plus-tech-1041601?sku=600268694',
-                zRotation: Math.PI // <--- ПОВОРОТ В ЛЕНДИНГЕ ПО ОСИ Z (180 градусов)
+                zRotation: 0 // <--- ВЕРНУЛИ В ИСХОДНОЕ ПОЛОЖЕНИЕ (без поворота)
             },
             {
                 id: 'shapes', name: 'Snk_Nike_4x_Shapes', desc: 'Геометрия движения.',
@@ -233,7 +233,7 @@
                 yOffset: -0.8, 
                 arScale: 16, 
                 arYOffset: -0.1, 
-                arRotation: '0 180 0', // <--- ПОВОРОТ В AR ПО ОСИ Y
+                arRotation: '0 180 0', 
                 quote: '"Марафон был всего лишь разогревом..."',
                 buyLink: 'https://sketchfab.com/3d-models/snk-nike-4x-shapes-bb4d3a054e0b45c382ee2a0923d61074',
                 zRotation: 0
@@ -245,7 +245,7 @@
                 yOffset: -0.8, 
                 arScale: 16, 
                 arYOffset: -0.1, 
-                arRotation: '0 180 0', // <--- ПОВОРОТ В AR ПО ОСИ Y
+                arRotation: '0 180 0', 
                 quote: '"После марафона грызть паркет?<br>Я ещё и кольцо оторву!"',
                 buyLink: 'https://www.ozon.ru/product/krossovki-nike-lebron-19-dc9340-500-1576018670/?at=1h-p1PbQ9DuiyrJ6FT3VB8Ihwv79ASwP&sh=WXw4vL3DSA',
                 zRotation: 0
@@ -256,8 +256,8 @@
                 modelPath: 'REMASTERED_Nike Revolution 5.glb', shortDesc: 'Классика для повседневных пробежек',
                 yOffset: -2.5, 
                 arScale: 4,
-                arYOffset: -0.1, // <--- ВЕРНУЛИ НА МЕСТО
-                arRotation: '0 0 0', // <--- ВЕРНУЛИ НА МЕСТО
+                arYOffset: -0.1, 
+                arRotation: '0 0 0', 
                 quote: '"Для тех, кто после марафонской дистанции решил не останавливаться"',
                 buyLink: 'https://www.ozon.ru/product/krossovki-nike-revolution-6-dc3728-003-1579380400/?at=1h-p1YdtTlsfatnOQTGYFS_cEnCx0zy4&sh=WXw4vOVNew',
                 zRotation: 0
