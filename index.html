@@ -219,11 +219,11 @@
                 buyLink: 'https://www.ozon.ru/product/krossovki-1-retro-high-1785547089/?at=1tas1Yzds0t0QnnpYSEyLH-XkSux2z4b&sh=fVWnQRFc6Q',
                 yRotation: 0,
                 colorOptions: [
-                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0' }, 
-                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI / 2, arRotation: '0 180 0' }, 
-                    { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0' }, 
-                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0' }, 
-                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.6, xOffset: -0.5, yRotation: 0, arRotation: '0 180 0' } 
+                    { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0', arScale: 12 }, 
+                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI / 2, arRotation: '0 -90 0', arScale: 12 / 5 }, // УМЕНЬШЕН И ПОВЕРНУТ
+                    { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0', arScale: 12 }, 
+                    { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0', arScale: 12 }, 
+                    { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.6, xOffset: -0.5, yRotation: 0, arRotation: '0 180 0', arScale: 12 } 
                 ]
             },
             {
@@ -317,7 +317,6 @@
             });
         }
 
-        // Универсальная функция загрузки модели с настройками
         function loadModelByPath(path, options = {}) {
             const loaderDiv = document.getElementById('loader');
             loaderDiv.style.display = 'block';
@@ -333,12 +332,10 @@
 
                 currentModel = gltf.scene;
                 
-                // СБРАСЫВАЕМ ВСЕ ПОВОРОТЫ ПЕРЕД ПРИМЕНЕНИЕМ НОВЫХ
                 currentModel.position.set(0, 0, 0);
                 currentModel.scale.set(1, 1, 1);
                 currentModel.rotation.set(0, 0, 0); 
                 
-                // Применяем ТОЛЬКО ПОВОРОТ ПО Y
                 currentModel.rotation.y = yRotation;
 
                 const box = new THREE.Box3().setFromObject(currentModel);
@@ -414,18 +411,21 @@
                         document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
                         circle.classList.add('active');
                         
-                        // 1. Обновляем 3D на витрине
                         loadModelByPath(opt.modelPath, {
                             yOffset: opt.yOffset,
                             xOffset: opt.xOffset,
                             yRotation: opt.yRotation
                         });
 
-                        // 2. Обновляем модель в AR
+                        // Обновляем модель в AR с индивидуальными настройками
                         const arModel = document.getElementById('ar-model');
                         arModel.setAttribute('gltf-model', opt.modelPath);
-                        if (opt.arRotation) {
-                            arModel.setAttribute('rotation', opt.arRotation);
+                        if (opt.arRotation) arModel.setAttribute('rotation', opt.arRotation);
+                        if (opt.arScale) {
+                            const scale = opt.arScale;
+                            arModel.setAttribute('scale', `${scale} ${scale} ${scale}`);
+                        } else {
+                            arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
                         }
                     };
                     
@@ -450,15 +450,21 @@
                  if (firstOpt.arRotation) {
                      arModel.setAttribute('rotation', firstOpt.arRotation);
                  }
+                 if (firstOpt.arScale) {
+                     const scale = firstOpt.arScale;
+                     arModel.setAttribute('scale', `${scale} ${scale} ${scale}`);
+                 } else {
+                     arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
+                 }
             } else {
                  loadModel(product);
                  const arModel = document.getElementById('ar-model');
                  arModel.setAttribute('gltf-model', product.modelPath);
                  arModel.setAttribute('rotation', product.arRotation); 
+                 arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
             }
             
             const arModel = document.getElementById('ar-model');
-            arModel.setAttribute('scale', `${product.arScale} ${product.arScale} ${product.arScale}`);
             arModel.setAttribute('position', `0 ${product.arYOffset} 0`); 
 
             document.querySelectorAll('.card').forEach((card, i) => {
