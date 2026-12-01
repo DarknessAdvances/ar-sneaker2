@@ -76,9 +76,45 @@
         .color-circle:hover { transform: scale(1.1); }
         .color-circle.active { border: 2px solid #222; transform: scale(1.1); }
         
-        .canvas-container { flex: 1; position: relative; background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); width: 100%; height: 100%; overflow: hidden; }
+        /* ==========================================
+           ПРАВАЯ ЧАСТЬ (3D ВИТРИНА)
+           ========================================== */
+        .canvas-container { 
+            flex: 1; 
+            position: relative; 
+            background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%); 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            transition: background 0.3s ease; /* Плавная смена фона */
+        }
         #scene-3d { width: 100%; height: 100%; display: block; outline: none; }
         #loader { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.2rem; color: #555; display: none; background: rgba(255,255,255,0.8); padding: 10px 20px; border-radius: 10px; }
+
+        /* Блок с кружками для смены фона */
+        .bg-options {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(255,255,255,0.8);
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .bg-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border 0.2s;
+        }
+        .bg-circle:hover { transform: scale(1.1); }
+        .bg-circle.active { border: 2px solid #222; transform: scale(1.1); }
 
         /* ==========================================
            КАТАЛОГ КРОССОВОК
@@ -155,6 +191,13 @@
         <div class="canvas-container" id="canvas-container">
             <canvas id="scene-3d"></canvas>
             <div id="loader">Загрузка модели...</div>
+            
+            <!-- Блок с кружками для смены фона -->
+            <div class="bg-options">
+                <div class="bg-circle active" style="background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%);" onclick="changeBg(this, 'radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%)')"></div>
+                <div class="bg-circle" style="background: #111;" onclick="changeBg(this, '#111')"></div>
+                <div class="bg-circle" style="background: #ff5722;" onclick="changeBg(this, '#ff5722')"></div>
+            </div>
         </div>
     </div>
 
@@ -220,7 +263,7 @@
                 yRotation: 0,
                 colorOptions: [
                     { color: 'linear-gradient(135deg, red 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0', arScale: 12 }, 
-                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI / 2, arRotation: '0 -90 0', arScale: 1.6 }, // УМЕНЬШЕН И ПОВЕРНУТ
+                    { color: 'linear-gradient(135deg, black 33%, white 33%, white 66%, red 66%)', modelPath: 'nike_air_jordan.glb', yOffset: -0.4, xOffset: 0, yRotation: Math.PI / 2, arRotation: '0 -90 0', arScale: 1.6 }, 
                     { color: 'linear-gradient(135deg, #00BFFF 33%, #FFFF00 33%, #FFFF00 66%, #FF69B4 66%)', modelPath: 'nike_air_jordan2.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0', arScale: 12 }, 
                     { color: 'linear-gradient(135deg, grey 50%, white 50%)', modelPath: 'stylized_sneaker.glb', yOffset: -0.8, xOffset: 0, yRotation: 0, arRotation: '0 180 0', arScale: 12 }, 
                     { color: 'linear-gradient(135deg, #8B4513 33%, white 33%, white 66%, black 66%)', modelPath: 'air_jordan_1_chicago_black_toe.glb', yOffset: -0.6, xOffset: -0.5, yRotation: 0, arRotation: '0 180 0', arScale: 12 } 
@@ -257,6 +300,18 @@
                 yRotation: 0, colorOptions: null
             }
         ];
+
+        // ==========================================
+        // ЛОГИКА СМЕНЫ ФОНА
+        // ==========================================
+        function changeBg(element, bgColor) {
+            // Убираем активный класс у всех кружков
+            document.querySelectorAll('.bg-circle').forEach(c => c.classList.remove('active'));
+            // Добавляем активный текущему
+            element.classList.add('active');
+            // Меняем фон контейнера
+            document.getElementById('canvas-container').style.background = bgColor;
+        }
 
         // ==========================================
         // 3D ПРЕВЬЮ (THREE.JS)
@@ -395,7 +450,7 @@
                 buyBtn.style.display = 'none'; 
             }
 
-            // ЛОГИКА КРУЖКОВ
+            // ЛОГИКА КРУЖКОВ РАСЦВЕТОК
             const colorContainer = document.getElementById('color-options');
             if (product.colorOptions && product.colorOptions.length > 0) {
                 colorContainer.style.display = 'flex';
@@ -417,7 +472,6 @@
                             yRotation: opt.yRotation
                         });
 
-                        // Обновляем модель в AR с индивидуальными настройками
                         const arModel = document.getElementById('ar-model');
                         arModel.setAttribute('gltf-model', opt.modelPath);
                         if (opt.arRotation) arModel.setAttribute('rotation', opt.arRotation);
@@ -435,7 +489,6 @@
                 colorContainer.style.display = 'none';
             }
 
-            // Загружаем дефолтную модель
             if (product.colorOptions && product.colorOptions.length > 0) {
                  const firstOpt = product.colorOptions[0];
                  loadModelByPath(firstOpt.modelPath, {
@@ -444,12 +497,9 @@
                      yRotation: firstOpt.yRotation
                  });
                  
-                 // Синхронизируем AR при первой загрузке
                  const arModel = document.getElementById('ar-model');
                  arModel.setAttribute('gltf-model', firstOpt.modelPath);
-                 if (firstOpt.arRotation) {
-                     arModel.setAttribute('rotation', firstOpt.arRotation);
-                 }
+                 if (firstOpt.arRotation) arModel.setAttribute('rotation', firstOpt.arRotation);
                  if (firstOpt.arScale) {
                      const scale = firstOpt.arScale;
                      arModel.setAttribute('scale', `${scale} ${scale} ${scale}`);
