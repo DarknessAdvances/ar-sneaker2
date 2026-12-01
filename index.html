@@ -195,8 +195,10 @@
             <!-- Блок с кружками для смены фона -->
             <div class="bg-options">
                 <div class="bg-circle active" style="background: radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%);" onclick="changeBg(this, 'radial-gradient(circle, #e0e0e0 0%, #bdbdbd 100%)')"></div>
-                <div class="bg-circle" style="background: #111;" onclick="changeBg(this, '#111')"></div>
-                <div class="bg-circle" style="background: #ff5722;" onclick="changeBg(this, '#ff5722')"></div>
+                <!-- Чёрный цвет изменен на #222 (как в шапке) -->
+                <div class="bg-circle" style="background: #222;" onclick="changeBg(this, '#222')"></div>
+                <!-- Рыжий цвет сделан посветлее (#ff8a65) -->
+                <div class="bg-circle" style="background: #ff8a65;" onclick="changeBg(this, '#ff8a65')"></div>
             </div>
         </div>
     </div>
@@ -224,6 +226,15 @@
 
     <!-- СКРИПТЫ -->
     <script>
+        // ==========================================
+        // ЛОГИКА СМЕНЫ ФОНА
+        // ==========================================
+        function changeBg(element, bgColor) {
+            document.querySelectorAll('.bg-circle').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('canvas-container').style.background = bgColor;
+        }
+
         // ==========================================
         // МАССИВ С ДАННЫМИ О ТОВАРАХ
         // ==========================================
@@ -300,18 +311,6 @@
                 yRotation: 0, colorOptions: null
             }
         ];
-
-        // ==========================================
-        // ЛОГИКА СМЕНЫ ФОНА
-        // ==========================================
-        function changeBg(element, bgColor) {
-            // Убираем активный класс у всех кружков
-            document.querySelectorAll('.bg-circle').forEach(c => c.classList.remove('active'));
-            // Добавляем активный текущему
-            element.classList.add('active');
-            // Меняем фон контейнера
-            document.getElementById('canvas-container').style.background = bgColor;
-        }
 
         // ==========================================
         // 3D ПРЕВЬЮ (THREE.JS)
